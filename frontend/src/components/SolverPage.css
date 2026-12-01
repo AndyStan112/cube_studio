@@ -63,7 +63,7 @@
 .guided-stage-picker {flex:1;text-align:left;font:inherit;background:transparent;border:0;color:var(--solver-text);padding:8px 0;}.guided-stage-picker small {color:var(--solver-dim);font-size:.875rem;display:block;}.guided-stage-picker strong {display:flex;align-items:center;gap:8px;font-size:1.25rem;font-weight:600;margin-top:4px;}.guided-stage-picker svg {flex-shrink:0;}
 .guided-goal {padding:8px 0;font-size:.875rem;line-height:1.5;color:var(--solver-dim);}.guided-goal span {display:flex;gap:8px;align-items:center;color:var(--solver-action);}.guided-goal p {margin:4px 0;}
 .guided-next {display:flex;gap:18px;align-items:center;padding:8px 0;}.guided-next strong {font-size:2rem;color:var(--solver-action);font-weight:500;}.guided-next p {color:var(--solver-dim);font-size:.875rem;}
-.solver-flow .guided-action .learning-moves {display:flex;justify-content:flex-start;gap:6px;padding:8px 0;flex-wrap:wrap;}.guided-stage-actions {display:flex;gap:8px;align-items:center;margin-top:12px;}.guided-stage-actions .button {margin-left:auto;}
+.solver-flow .guided-action .learning-moves {display:flex;justify-content:flex-start;gap:6px;padding:8px 0;flex-wrap:wrap;}
 .solver-flow > .error-banner {flex-shrink:0;margin:0 16px max(12px,env(safe-area-inset-bottom));max-height:22dvh;overflow:auto;font-size:.875rem;}
 @media(min-width:1000px) {.solver-flow {left:200px;}.solver-flow .solver-app-header {padding-inline:max(20px,calc((100% - 1100px)/2));}}
 @media(max-width:750px) {.solver-flow .guided-workspace {grid-template-columns:minmax(0,1fr);gap:4px;}.solver-flow .guided-workspace .cube-stage {height:clamp(200px,32dvh,300px);}.solver-flow .solver-cube-column > .solver-actions {padding:8px 0;}.solver-flow .guided-next {padding:0;}.solver-flow .guided-goal {padding:4px 0;}}
@@ -71,3 +71,7 @@
 
 .solver-techniques {padding:12px 0;}.solver-techniques .check-setting {display:flex;align-items:center;gap:12px;min-height:48px;}.solver-techniques input {min-width:22px;min-height:22px;}.solver-techniques p {font-size:.875rem;line-height:1.6;}
 .solver-drill-actions {display:flex;gap:12px;flex-wrap:wrap;}
+
+.guided-stage-nav {display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 12px;color:var(--solver-action);}
+.guided-stage-nav .icon-button {color:inherit;border-color:currentColor;}
+.guided-stage-nav span {margin:0 6px;font-size:.875rem;font-variant-numeric:tabular-nums;}

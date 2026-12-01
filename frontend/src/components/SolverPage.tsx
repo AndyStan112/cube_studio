@@ -59,7 +59,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
   const [sheet, setSheet] = useState<'style' | 'info' | 'tools' | null>(null);
   useEffect(() => { window.scrollTo({top:0,behavior:'instant'}); }, [flow]);
   const [method, setMethod] = useState<SolverMethod>(rememberedMethod ?? (size === 3 ? "beginner" : size === 4 ? "meyer" : "reduction_beginner"));
-  const [viewedStage, setViewedStage] = useState<number | null>(null);
+  const [stageIndex, setStageIndex] = useState(0);
   const guided = method === "roux" || method === "beginner" || method === "reduction_beginner" || method === "meyer";
   const [sync, setSync] = useState(() => readStored('cube-studio-solver-sync-v1', false));
   const canSync = guided && size === 3;
@@ -86,6 +86,10 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
     generation = useRef(0);
   const initial = useMemo(() => faceletsToCubies(input, size), [input, size]);
   const moves = useMemo(() => selected?.notation ?? [], [selected]);
+  const stages = selected?.stages;
+  const stage = stages?.[stageIndex];
+  const moveStart = stage?.start ?? 0;
+  const moveEnd = stage?.end ?? moves.length;
   const running = !!job && !terminal(job),
     locked = busy || running || generatingScramble;
   const methodLabel = method === 'roux' ? 'Roux' : method === 'meyer' ? 'Meyer' : method === 'beginner' ? 'Beginner · layer by layer' : method === 'reduction_beginner' ? 'Reduction · beginner finish' : 'Automatic';
@@ -127,7 +131,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
   function changeMethod(next: SolverMethod) {
     if (locked || next === method) return;
     setMethod(next);
-    setSelected(null); setJob(null); setPlaying(false); setStep(0); setViewedStage(null);
+    setSelected(null); setJob(null); setPlaying(false); setStep(0); setStageIndex(0);
     localStorage.removeItem(savedKey); localStorage.removeItem(`${savedKey}:snapshot`);
     writeStored(methodKey, next);
   }
@@ -153,7 +157,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
     const sequence = stateScramble(state, solution.notation, size);
     setStateSequence({ value: state, moves: sequence.join(' ') });
     goTo('solution');
-    setViewedStage(null);
+    setStageIndex(0);
     setSelected(solution);
     setInput(state);
     setStep(0);
@@ -297,18 +301,16 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
   ]);
   useEffect(() => {
     if (!playing) return;
-    if (step >= moves.length) {
+    if (step >= moveEnd) {
       setPlaying(false);
       return;
     }
     const timer = setTimeout(() => {
-      const next = step + 1;
-      setViewedStage(null);
-      setStep(next);
-      if (selected?.stages?.some(stage => stage.end === next)) setPlaying(false);
-    }, selected?.stages ? Math.max(1400, training.settings.playbackMs) : training.settings.playbackMs);
+      setStep(step + 1);
+      if (step + 1 === moveEnd) setPlaying(false);
+    }, stage ? Math.max(1400, training.settings.playbackMs) : training.settings.playbackMs);
     return () => clearTimeout(timer);
-  }, [playing, step, moves.length, selected, training.settings.playbackMs]);
+  }, [playing, step, moveEnd, stage, training.settings.playbackMs]);
   async function runOffline(state: string, ticket: number) {
     setMode("Offline");
     setBusy(true);
@@ -455,8 +457,14 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
   }
   function jump(n: number) {
     setPlaying(false);
-    setViewedStage(null);
-    setStep(Math.max(0, Math.min(moves.length, n)));
+    setStep(Math.max(moveStart, Math.min(moveEnd, n)));
+  }
+  function goToStage(index: number) {
+    const target = stages?.[index];
+    if (!target) return;
+    setPlaying(false);
+    setStageIndex(index);
+    setStep(target.start);
   }
   const viewerTools = (
     <div className="cube-tools">
@@ -646,6 +654,12 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
           </button>
         )}
         {selected && <div className="solver-result"><span>{selected.move_count} {selected.move_count === 1 ? 'move' : 'moves'}</span><span>{selected.optimality === 'global_proved' ? 'Optimal' : 'Verified'}</span></div>}
+        {stage && stages && <div className="guided-stage-nav" role="group" aria-label="Stage navigation">
+          <button className="icon-button" aria-label="Restart guided solve" title="Restart guided solve" onClick={() => goToStage(0)}><RotateCcw size={20}/></button>
+          <button className="icon-button" aria-label="Previous stage" title="Previous stage" disabled={stageIndex === 0} onClick={() => goToStage(stageIndex - 1)}><SkipBack size={20}/></button>
+          <span>Stage {stageIndex + 1} / {stages.length}</span>
+          <button className="icon-button" aria-label="Next stage" title="Next stage" disabled={stageIndex === stages.length - 1} onClick={() => goToStage(stageIndex + 1)}><SkipForward size={20}/></button>
+        </div>}
         <div className={selected?.stages ? 'guided-workspace' : 'automatic-workspace'}>
         <div className="solver-cube-column">
         {selected ? <div className={`cube-stage ${transparent ? "is-see-through" : ""}`}>
@@ -668,20 +682,22 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
             {viewerTools}
           </FaceletCube>
         </Suspense>}
-        <div className="solver-actions">
+        <div className="solver-actions" role="group" aria-label={stage ? "Stage moves" : "Solution playback"}>
           <button
             className="button"
-            aria-label="Restart playback"
+            aria-label={stage ? "Restart stage moves" : "Restart playback"}
+            title={stage ? "Restart stage moves" : "Restart playback"}
+            disabled={!!stage && step === moveStart && !playing}
             onClick={() => {
-              jump(0);
-              setResetView((n) => n + 1);
+              jump(moveStart);
+              if (!stage) setResetView((n) => n + 1);
             }}
           >
             <RotateCcw size={20} aria-hidden="true" />
           </button>
           <button
             className="button"
-            disabled={!step}
+            disabled={step === moveStart}
             aria-label="Previous move"
             title="Previous move"
             onClick={() => jump(step - 1)}
@@ -690,12 +706,11 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
           </button>
           <button
             className="button"
-            disabled={!moves.length}
-            aria-label={playing ? 'Pause playback' : 'Play solution'}
+            disabled={moveStart === moveEnd}
+            aria-label={playing ? 'Pause playback' : stage ? "Play stage moves" : "Play solution"}
             aria-pressed={playing}
             onClick={() => {
-              setViewedStage(null);
-              if (step === moves.length) setStep(0);
+              if (step === moveEnd) setStep(moveStart);
               setPlaying((p) => !p);
             }}
           >
@@ -703,7 +718,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
           </button>
           <button
             className="button"
-            disabled={step === moves.length}
+            disabled={step === moveEnd}
             aria-label="Next move"
             title="Next move"
             onClick={() => jump(step + 1)}
@@ -711,13 +726,13 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
             <SkipForward size={20} aria-hidden="true" />
           </button>
           <span>
-            {step} / {moves.length}
+            {step - moveStart} / {moveEnd - moveStart}
           </span>
         </div>
         </div>
-        {selected?.stages && <SolverLesson solution={selected} step={step} viewedStage={viewedStage}
+        {selected?.stages && <SolverLesson solution={selected} step={step} index={stageIndex}
           onInspect={() => setPlaying(false)}
-          onJump={jump} onStage={index => { jump(selected.stages![index].start); setViewedStage(index); }} />}
+          onJump={jump} onStage={goToStage} />}
         </div>
         {selected?.method === 'roux' && <div className="solver-drill-actions"><button className="text-button" onClick={() => onDrill('second-block')}>Drill second block</button><button className="text-button" onClick={() => onDrill('cmll-recognition')}>Drill CMLL recognition</button></div>}
         {!selected?.stages && <div className="notation">
