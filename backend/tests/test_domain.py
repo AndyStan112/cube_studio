@@ -54,7 +54,9 @@ def test_algorithm_catalog_memberships_and_variations():
             if membership["set_id"] == "2-look-cmll":
                 for section in membership["section_ids"]:
                     cmll_sections[section].add(algorithm["id"])
-    assert cmll_sections == {"corner-permutation": {"j-perm", "t-perm"}, "corner-orientation": {"sune", "reverse-sune"}}
+    assert cmll_sections == {"corner-permutation": {"j-perm", "pll-y"}, "corner-orientation": {
+        "sune", "reverse-sune", *(f"2-look-cmll-{family}" for family in ("h", "t", "l", "u", "pi"))
+    }}
 
 
 def test_lefty_j_perm_is_a_mirrored_case_with_its_own_notation():

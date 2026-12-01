@@ -4,6 +4,7 @@ import type { AlgorithmCatalog } from "./api";
 import { belongsTo, algorithmFocus } from "./catalog";
 import { isRelevantSticker, type StickerFocus } from "./stickerFocus";
 import { caseState, atHome, goalMet } from './learningGoals';
+import { cubiesToFacelets } from './facelets';
 import { applyMove, solved } from "./cube";
 const catalog = JSON.parse(
   readFileSync(
@@ -13,15 +14,28 @@ const catalog = JSON.parse(
 ) as AlgorithmCatalog;
 
 describe("set sections", () => {
-  it("shares J/T perm with CMLL permutation and keeps Sune in orientation", () => {
+  it("includes seven orientation cases and both corner swaps", () => {
     const members = (section: string) =>
       catalog.algorithms
         .filter((item) => belongsTo(item, "2-look-cmll", section))
         .map((item) => item.id);
-    expect(members("corner-permutation")).toEqual(["j-perm", "t-perm"]);
-    expect(members("corner-orientation")).toEqual(["sune", "reverse-sune"]);
-    expect(members("all")).toHaveLength(4);
+    expect(members("corner-permutation")).toEqual(["j-perm", "pll-y"]);
+    expect(members("corner-orientation")).toEqual(["sune", "reverse-sune", ...["h", "t", "l", "u", "pi"].map(family => `2-look-cmll-${family}`)]);
+    expect(members("all")).toHaveLength(9);
     expect(members("missing-section")).toEqual([]);
+  });
+  it("covers seven distinct corner patterns up to a U turn and preserves both blocks", () => {
+    const indices = [0, 2, 6, 8, 9, 11, 18, 20, 36, 38, 45, 47];
+    const patterns = catalog.algorithms.filter(a => belongsTo(a, '2-look-cmll', 'corner-orientation')).map(a => {
+      const state = caseState(a.variations[0].moves.split(' '));
+      expect(goalMet(state, 'two-blocks')).toBe(true);
+      expect(goalMet(state, 'roux-corners-oriented')).toBe(false);
+      return ['', 'U', 'U2', "U'"].map(auf => {
+        const facelets = cubiesToFacelets(auf ? applyMove(state, auf) : state);
+        return indices.map(i => facelets[i] === 'U' ? '1' : '0').join('');
+      }).sort()[0];
+    });
+    expect(new Set(patterns).size).toBe(7);
   });
   it("chooses the mask from the algorithm's active membership, including All sections", () => {
     const j = catalog.algorithms.find((item) => item.id === "j-perm")!;

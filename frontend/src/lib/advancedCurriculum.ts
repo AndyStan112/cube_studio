@@ -98,6 +98,34 @@ function caseLesson(id: string, title: string, set: string, section: string, goa
     page('Mix recognition cases','After clean isolated repetitions, alternate cases without reading the name. Include setup recognition and final alignment in your timing. A pass here checks these cases; revisit the family in full solves.',notation(algorithms.at(-1)!.variations[0].moves)),
   ],algorithms.map(a=>exercise(`Solve ${a.name}.`,notation(a.variations[0].moves),goal)), 'Set up the inverse case on your cube. Name its distinguishing stickers, execute once, and check the preserved pieces.');
 }
+const twoLook = [
+  { id: 'cmll-orient', section: 'corner-orientation', title: '2-look CMLL · Orient',
+    goal: 'roux-corners-oriented', prompt: 'Put all four yellow corner stickers on top. Preserve both blocks.' },
+  { id: 'cmll-permute', section: 'corner-permutation', title: '2-look CMLL · Permute',
+    goal: 'top-corners', prompt: 'Match all four corners to their side centers. Preserve both blocks.' },
+] as const;
+const cornerPatterns: Record<string, string> = {
+  sune: 'Hold the one yellow corner on top at front-left, with the other front yellow sticker facing you.',
+  'reverse-sune': 'Hold the one yellow corner on top at back-right, with the front-left yellow sticker facing you.',
+  '2-look-cmll-h': 'No yellow corners face up. Hold paired yellow stickers on both the left and right sides.',
+  '2-look-cmll-t': 'Hold both upward-facing yellow corners on the right. The other yellow stickers face front and back.',
+  '2-look-cmll-l': 'The upward-facing yellow corners are diagonal. Hold the other yellow stickers facing front and right.',
+  '2-look-cmll-u': 'Hold both upward-facing yellow corners on the right and the two sideways yellow stickers on the left.',
+  '2-look-cmll-pi': 'No yellow corners face up. Hold the paired yellow stickers on the left, with single stickers at front and back.',
+};
+for (const look of twoLook) {
+  const cases = catalog.algorithms.filter(a => a.memberships.some(m => m.set_id === '2-look-cmll' && m.section_ids.includes(look.section)));
+  const orienting = look.id === 'cmll-orient';
+  advancedSkills.push(node(look.id, look.title, `${cases.length} cases`,
+    cases.map(a => page(a.id === 'j-perm' ? 'Adjacent swap' : a.id === 'pll-y' ? 'Diagonal swap' : a.name.split(' · ')[0],
+      orienting ? cornerPatterns[a.id]
+        : a.id === 'j-perm' ? 'Find the matching corner stickers on one side. Use a U turn to match the starting cube.'
+          : 'When no side has a matching corner pair, use the diagonal swap. Align the corners with U if needed.',
+      a.variations[0].moves)),
+    cases.map(a => exercise(look.prompt, a.variations[0].moves, look.goal)),
+    orienting ? 'Ignore the edges and side-color matches. Stop when all four yellow corner stickers are on top.'
+      : 'Look for a matching pair of corner stickers before choosing the swap.'));
+}
 export const familyIds: Record<string,string[]> = {};
 for (const [set,goal] of [['f2l','f2l'],['oll','top-oriented'],['pll','solved'],['cmll','top-corners'],['oh-oll','top-oriented'],['oh-pll','solved']] as const) {
   familyIds[set]=[];
@@ -110,4 +138,7 @@ for (const [set,goal] of [['f2l','f2l'],['oll','top-oriented'],['pll','solved'],
 const core = (id: string, ...requires: string[]): TreeNode => ({id,requires:requires.map(r=>[r]),kind:'core'});
 export const cfopNodes: TreeNode[] = [core('notation'),core('cross-one','notation'),core('white-cross','cross-one'),core('cfop-cross','white-cross'),core('cfop-pairing','cfop-cross'),core('cfop-two-oll','cfop-pairing'),core('cfop-two-pll','cfop-two-oll'), ...familyIds.f2l.map(id=>core(id,'cfop-pairing')), ...familyIds.oll.map(id=>core(id,'cfop-two-pll')), ...familyIds.pll.map(id=>core(id,'cfop-two-pll')), {id:'cfop-lookahead',requires:[['cfop-pairing']],kind:'speed'}];
 export const ohNodes: TreeNode[] = [core('notation'),core('oh-grip','notation'),core('oh-cross','oh-grip'),core('oh-f2l','oh-cross'),core('oh-last-layer','oh-f2l'),...familyIds['oh-oll'].map(id=>core(id,'oh-last-layer')),...familyIds['oh-pll'].map(id=>core(id,'oh-last-layer')),core('slice-turns','notation'),core('oh-roux','oh-grip','slice-turns')];
-export const rouxExtensions: TreeNode[] = [core('roux-inspection','roux-finish'),core('roux-second-efficiency','roux-inspection'),...familyIds.cmll.map(id=>core(id,'roux-second-efficiency')), {id:'roux-lse-lookahead',requires:[['roux-finish']],kind:'speed'}];
+export const rouxExtensions: TreeNode[] = [
+  {id:'cmll-orient',requires:[['second-block']],kind:'alternative'},
+  {id:'cmll-permute',requires:[['cmll-orient']],kind:'alternative'},
+  core('roux-inspection','roux-finish'),core('roux-second-efficiency','roux-inspection'),...familyIds.cmll.map(id=>core(id,'roux-second-efficiency')), {id:'roux-lse-lookahead',requires:[['roux-finish']],kind:'speed'}];

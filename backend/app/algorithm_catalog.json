@@ -24,20 +24,20 @@
     {
       "id": "2-look-cmll",
       "name": "2-look CMLL",
-      "description": "Roux corner orientation and permutation.",
+      "description": "Seven corner orientation cases, followed by adjacent or diagonal corner swaps.",
       "focus": "last-layer-corners",
       "sections": [
-        {
-          "id": "corner-permutation",
-          "name": "Corner permutation",
-          "description": "Match the side colors of the last-layer corners.",
-          "focus": "corner-permutation"
-        },
         {
           "id": "corner-orientation",
           "name": "Corner orientation",
           "description": "Put the yellow corner stickers on top.",
           "focus": "corner-orientation"
+        },
+        {
+          "id": "corner-permutation",
+          "name": "Corner permutation",
+          "description": "Match the side colors of the last-layer corners.",
+          "focus": "corner-permutation"
         }
       ],
       "puzzle_size": 3
@@ -577,12 +577,6 @@
         }
       ],
       "memberships": [
-        {
-          "set_id": "2-look-cmll",
-          "section_ids": [
-            "corner-permutation"
-          ]
-        },
         {
           "set_id": "pll",
           "section_ids": [
@@ -2309,6 +2303,12 @@
           "set_id": "pll",
           "section_ids": [
             "corners-and-edges"
+          ]
+        },
+        {
+          "set_id": "2-look-cmll",
+          "section_ids": [
+            "corner-permutation"
           ]
         }
       ],
@@ -6088,6 +6088,116 @@
         }
       ],
       "source": "https://tutorial.rouxers.com/beginners/lse.html"
+    },
+    {
+      "id": "2-look-cmll-h",
+      "name": "H · CMLL orientation",
+      "description": "Orient the yellow corners while preserving both lower blocks.",
+      "puzzle_size": 3,
+      "memberships": [
+        {
+          "set_id": "2-look-cmll",
+          "section_ids": [
+            "corner-orientation"
+          ]
+        }
+      ],
+      "variations": [
+        {
+          "id": "normal",
+          "name": "Standard",
+          "moves": "R U R' U R U' R' U R U2 R'"
+        }
+      ],
+      "source": "https://cubingapp.com/algorithms/2-Look-CMLL"
+    },
+    {
+      "id": "2-look-cmll-t",
+      "name": "T · CMLL orientation",
+      "description": "Orient the yellow corners while preserving both lower blocks.",
+      "puzzle_size": 3,
+      "memberships": [
+        {
+          "set_id": "2-look-cmll",
+          "section_ids": [
+            "corner-orientation"
+          ]
+        }
+      ],
+      "variations": [
+        {
+          "id": "normal",
+          "name": "Standard",
+          "moves": "R U R' U' R' F R F'"
+        }
+      ],
+      "source": "https://cubingapp.com/algorithms/2-Look-CMLL"
+    },
+    {
+      "id": "2-look-cmll-l",
+      "name": "L · CMLL orientation",
+      "description": "Orient the yellow corners while preserving both lower blocks.",
+      "puzzle_size": 3,
+      "memberships": [
+        {
+          "set_id": "2-look-cmll",
+          "section_ids": [
+            "corner-orientation"
+          ]
+        }
+      ],
+      "variations": [
+        {
+          "id": "normal",
+          "name": "Standard",
+          "moves": "F R' F' R U R U' R'"
+        }
+      ],
+      "source": "https://cubingapp.com/algorithms/2-Look-CMLL"
+    },
+    {
+      "id": "2-look-cmll-u",
+      "name": "U · CMLL orientation",
+      "description": "Orient the yellow corners while preserving both lower blocks.",
+      "puzzle_size": 3,
+      "memberships": [
+        {
+          "set_id": "2-look-cmll",
+          "section_ids": [
+            "corner-orientation"
+          ]
+        }
+      ],
+      "variations": [
+        {
+          "id": "normal",
+          "name": "Standard",
+          "moves": "F R U R' U' F'"
+        }
+      ],
+      "source": "https://cubingapp.com/algorithms/2-Look-CMLL"
+    },
+    {
+      "id": "2-look-cmll-pi",
+      "name": "Pi · CMLL orientation",
+      "description": "Orient the yellow corners while preserving both lower blocks.",
+      "puzzle_size": 3,
+      "memberships": [
+        {
+          "set_id": "2-look-cmll",
+          "section_ids": [
+            "corner-orientation"
+          ]
+        }
+      ],
+      "variations": [
+        {
+          "id": "normal",
+          "name": "Standard",
+          "moves": "F R U R' U' R U R' U' F'"
+        }
+      ],
+      "source": "https://cubingapp.com/algorithms/2-Look-CMLL"
     }
   ]
 }

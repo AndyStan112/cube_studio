@@ -19,11 +19,13 @@ export function drillCases(drill: Drill): DrillCase[] {
       const label = catalog.sets.find(s => s.id === 'cmll')!.sections.find(s => s.id === family)!.name;
       return { id:a.id,solution:readableMoves(a.variations[0].moves),goal:'top-corners',prompt:'Which corner-orientation family?',answer:label,options:recognitionLabels,skill:'sune' };
     });
-    const j = skills['j-perm'].cases[0].solution;
-    const permutation: DrillCase[] = [j,[...j,'U',...j],[...j,'U2',...j],['U']].map((solution,i)=>{
-      const facelets=cubiesToFacelets(caseState(solution));
-      const headlights=[9,18,36,45].filter(f=>facelets[f]===facelets[f+2]).length;
-      return {id:`permutation-${i}`,solution,goal:'top-corners',prompt:'Which corner-permutation case?',answer:headlights===4 ? 'All corners match' : headlights ? 'Headlights' : 'No headlights',options:permutationLabels,skill:'j-perm'};
+    const swaps = catalog.algorithms.filter(a => a.memberships.some(m => m.set_id === '2-look-cmll' && m.section_ids.includes('corner-permutation')));
+    const permutation: DrillCase[] = [...swaps.map(a => readableMoves(a.variations[0].moves)), ['U']].map((solution, i) => {
+      const facelets = cubiesToFacelets(caseState(solution));
+      const headlights = [9,18,36,45].filter(f => facelets[f] === facelets[f+2]).length;
+      return {id:`permutation-${i}`, solution, goal:'top-corners', prompt:'Which corner-permutation case?',
+        answer:headlights === 4 ? 'All corners match' : headlights ? 'Headlights' : 'No headlights',
+        options:permutationLabels, skill:'j-perm'};
     });
     // Alternate looks with equal weight rather than burying permutation among 42 orientation cases.
     return [...orientation,...Array.from({length:orientation.length},(_,i)=>permutation[i%permutation.length])];
