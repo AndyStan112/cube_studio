@@ -13,10 +13,10 @@ resources:
 images:
   - name: cube-frontend
     newName: ghcr.io/andystan112/cube_studio-frontend
-    digest: sha256:1d30c3d1d57b1619e1b765b023ef1c90629b9df3af068f924d4d3a8c120273ca
+    digest: sha256:a10abf706d020754502f8360454c881aed53cb2bc1b1840faac13030b1e89952
   - name: cube-backend
     newName: ghcr.io/andystan112/cube_studio-backend
-    digest: sha256:f6bce4ccd725724f320589ca8c5a9f27560aef78d10762c31cd1e3188633a3bb
+    digest: sha256:38bb4350e2e179b396bdc6cea283a4872f9f16da07c49b88649a635f8c3629ff
   - name: cube-solver
     newName: ghcr.io/andystan112/cube_studio-solver
-    digest: sha256:b912dfa76779ac884cef1b48eadbd6b238a7d16241b2e0216039f770e39dad53
+    digest: sha256:3eb64e31c981c1cc03bbb4556c408399ea04c9e06b4f4dd7bf7146e4f29b207e
