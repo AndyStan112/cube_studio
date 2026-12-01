@@ -263,7 +263,7 @@ export default function TimerPage({
           <button className="button" onClick={() => setSheet(null)}>Done</button>
         </> : sheet === 'library' ? <TimerSavedScrambles {...{ training, updateTraining, event }} onSelect={item => { onSelectScramble(item); setSheet(null); }}/>
         : <div className="timer-preview-sheet">
-          {preview.error ? <p role="alert">{preview.error}</p> : preview.state && <div className="cube-stage"><Suspense fallback={<p>Loading cube…</p>}><Cube key={`${event}:${previewMoves}`} size={puzzle.size} initialState={preview.state} moves={noMoves} step={0} transparent={false} resetView={0} maskIrrelevant={false} focus="all"/></Suspense></div>}
+          {preview.error ? <p role="alert">{preview.error}</p> : preview.state && <div className="cube-stage"><Suspense fallback={<p>Loading cube…</p>}><Cube key={`${event}:${previewMoves}`} size={puzzle.size} initialState={preview.state} moves={noMoves} step={0} transparent={false} maskIrrelevant={false} focus="all"/></Suspense></div>}
           <p className="scramble-text">{previewMoves}</p>
           {sheet === 'solve' && selectedSolve ? <>
             <div className="timer-solve-meta"><strong>{selectedSolve.penalty === 'DNF' ? 'DNF' : formatTime(effective(selectedSolve))}</strong><time dateTime={selectedSolve.created_at}>{new Date(selectedSolve.created_at).toLocaleString()}</time></div>

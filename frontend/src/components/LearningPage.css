@@ -38,7 +38,7 @@
 .skill-bottom-actions > .icon-button {min-width:44px;min-height:44px;}
 .skill-bottom-actions > .text-button {flex-shrink:0;}
 .learning-answer-status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-.learning-visual {min-width:0;}.learning-cube-stage {height:250px;width:100%;touch-action:none;}.learning-cube-stage > div {height:100%;}
+.learning-visual {min-width:0;}.learning-cube-stage {position:relative;height:250px;width:100%;touch-action:none;}
 .learning-view-switch {display:flex;justify-content:center;gap:4px;flex-wrap:wrap;}.learning-view-switch button {min-height:44px;padding:8px 10px;color:var(--text-dim);font-size:.8125rem;border-bottom:2px solid transparent;}.learning-view-switch button[aria-pressed=true] {border-color:var(--green);color:var(--green);}
 .learning-playback {display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;}.learning-playback > span {font-size:.875rem;color:var(--text-dim);font-variant-numeric:tabular-nums;}.learning-playback .button {min-width:56px;}
 .learning-moves {display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:12px 0;}.learning-moves button {min-width:44px;min-height:44px;padding:8px;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);font-family:ui-monospace,monospace;}.learning-moves .next {background:var(--green);color:var(--on-accent);border-color:var(--green);}.learning-moves .done {color:var(--text);}

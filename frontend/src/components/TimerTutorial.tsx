@@ -25,7 +25,7 @@ export default function TimerTutorial({ size, inspection, onClose }: { size: Cub
       <div className="timer-tour-progress" role="progressbar" aria-label="Tutorial progress" aria-valuemin={0} aria-valuemax={steps} aria-valuenow={step+1}>{Array.from({ length: steps }, (_,i) => <i key={i} className={i <= step ? 'is-done' : ''}/>)}</div>
       <h3>{titles[step]}</h3>
       {step === 0 ? <>
-        <div className="timer-tour-cube"><Suspense fallback={<Box size={48}/>}><Cube size={size} moves={noMoves} step={0} transparent={false} resetView={0} maskIrrelevant={false} focus="all"/></Suspense></div>
+        <div className="timer-tour-cube"><Suspense fallback={<Box size={48}/>}><Cube size={size} moves={noMoves} step={0} transparent={false} maskIrrelevant={false} focus="all"/></Suspense></div>
         <div className="timer-orientation"><span><i className="orientation-yellow"/>Top</span><span><i className="orientation-red"/>Front</span></div>
         <p>Yellow on top. Red facing you.</p>
       </> : step === 1 ? <>

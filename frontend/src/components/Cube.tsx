@@ -3,8 +3,10 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { RotateCcw } from "lucide-react";
 import CameraControls from "./CameraControls";
 import { DoubleSide, Group, Quaternion } from "three";
 import { algorithmStates, moveInfo, isInMove, type Cubie, type CubeSize } from "../lib/cube";
@@ -120,7 +122,7 @@ function Model({
                 <planeGeometry args={[0.9, 0.9]} />
                 <meshStandardMaterial
                   color={
-                    (highlightHomes ? !highlightHomes.some(home => home.every((n, i) => n === c.home[i])) : maskIrrelevant && !isRelevantSticker(c.home, face, focus, size))
+                    (highlightHomes ? c.home.filter(n => n !== 0).length !== 1 && !highlightHomes.some(home => home.every((n, i) => n === c.home[i])) : maskIrrelevant && !isRelevantSticker(c.home, face, focus, size))
                       ? "#302a3f"
                       : color
                   }
@@ -155,7 +157,7 @@ export default function Cube({
   moves: string[];
   step: number;
   transparent: boolean;
-  resetView: number;
+  resetView?: number;
   maskIrrelevant: boolean;
   focus: StickerFocus;
   initialState?: Cubie[];
@@ -163,7 +165,9 @@ export default function Cube({
   highlightHomes?: [number, number, number][];
   viewPosition?: [number, number, number];
 }) {
+  const [localReset, setLocalReset] = useState(0);
   return (
+    <>
     <Canvas
       camera={{ position: viewPosition ?? defaultView, fov: 38 }}
       dpr={[1, 2]}
@@ -176,7 +180,9 @@ export default function Cube({
           {...{ moves, step, transparent, maskIrrelevant, focus, initialState, size, highlightHomes }}
         />
       </Suspense>
-      <CameraControls resetView={resetView} />
+      <CameraControls resetView={resetView ?? localReset} />
     </Canvas>
+    {resetView === undefined && <div className="cube-tools cube-reset-tools"><button className="tool-button" type="button" aria-label="Reset view" title="Reset view" onClick={() => setLocalReset(value => value + 1)}><RotateCcw size={20}/></button></div>}
+    </>
   );
 }

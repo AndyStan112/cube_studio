@@ -593,11 +593,15 @@ select:focus {
   display: flex;
   gap: 6px;
 }
+.cube-reset-tools {inset:8px 8px auto auto;}
+.timer-tour-cube {position:relative;}
 .tool-button {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
   padding: 7px 9px;
   border: 1px solid #dce7d3;
   border-radius: 6px;
