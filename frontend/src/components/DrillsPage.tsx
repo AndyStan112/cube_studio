@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, RotateCcw, BookOpen, Check } from 'lucide-react';
 import { drillsFor, drillCases, evaluateDrill, prepareDrillCase, drillShuffle, setupMoves, type Drill, type DrillCase } from '../lib/drills';
 import { trees, type MethodId } from '../lib/curriculum';
@@ -9,11 +9,15 @@ import LearningCube from './LearningCube';
 import MovePad from './MovePad';
 import './LearningPage.css';
 import './DrillsPage.css';
+const noMoves: string[] = [];
+
 type Props = { progress: LearningProgress; award: (a: LearningAction) => number; initialDrill?: string; active: boolean; onLearn: () => void };
 export default function DrillsPage({progress,award,initialDrill,onLearn,active}: Props) {
   const [method,setMethod] = useState<MethodId>(() => {const saved=readStored<string>('cube-studio-learning-path-v1','beginner');return initialDrill ? 'roux' : saved in trees ? saved as MethodId : 'beginner';});
   const [drill,setDrill] = useState<Drill | null>(null);
   const [challenge,setChallenge] = useState<DrillCase | null>(null);
+  const initialState = useMemo(() => challenge ? caseState(challenge.solution) : undefined, [challenge]);
+  const target = useMemo(() => challenge?.target ? [challenge.target] : undefined, [challenge]);
   const [attempt,setAttempt] = useState('');
   const [answer,setAnswer] = useState(''), [feedback,setFeedback] = useState(''), [done,setDone] = useState(false), [revealed,setRevealed] = useState(false);
   const [count,setCount] = useState(0), [xp,setXp] = useState(0), [play,setPlay] = useState(false);
@@ -56,9 +60,20 @@ export default function DrillsPage({progress,award,initialDrill,onLearn,active}:
     {drill && challenge ? <>
       <header className="drill-header"><button className="icon-button" aria-label="Back to drills" onClick={finish}><ArrowLeft size={22}/></button><h2>{drill.title}</h2><span>{count} reps · {xp} XP</span></header>
       <p className="drill-prompt">{challenge.prompt}</p>
-      {active && <LearningCube key={`${attempt}:${play}`} moves={play ? challenge.solution : []} initialState={caseState(challenge.solution)} target={challenge.target ? [challenge.target] : undefined} autoPlay={play} label="Drill case" />}
+      {active && <LearningCube key={`${attempt}:${play}`} moves={play ? challenge.solution : noMoves} initialState={initialState} target={target} autoPlay={play} label="Drill case" />}
       {!drill.recognition && <div className="drill-setup"><span>Set up from solved</span><p>{setupMoves(challenge).join(' ')}</p></div>}
-      {drill.recognition ? <div className="drill-answers" style={{gridTemplateColumns:`repeat(${Math.min(challenge.options!.length,4)},minmax(0,1fr))`}} role="group" aria-label="Corner family">{challenge.options!.map(label => <button key={label} disabled={done} onClick={() => submit(label)}>{label}</button>)}</div> : <form onSubmit={e=>{e.preventDefault();submit(answer);}}><label htmlFor="drill-answer">Your solution</label><input id="drill-answer" value={answer} disabled={done} onChange={e=>setAnswer(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="R U R′ …"/>{!done && <><MovePad faces={challenge.allowed ? ['M', 'U'] : [...new Set(['R', 'L', 'U', 'F', 'B', 'D', ...challenge.solution.map(move => move.replace(/[2']$/, ''))])]} onMove={move => {setAnswer(value => `${value} ${move}`.trim());setFeedback('');}}/><div className="skill-bottom-actions"><button className="text-button" type="button" onClick={() => submit()}><Check size={18}/>I did it</button><button className="button" disabled={!answer.trim()}>Check solution</button></div></>}</form>}
+      {drill.recognition ? <div className="drill-answers" style={{gridTemplateColumns:`repeat(${Math.min(challenge.options!.length,4)},minmax(0,1fr))`}} role="group" aria-label="Corner family">{challenge.options!.map(label => <button key={label} disabled={done} onClick={() => submit(label)}>{label}</button>)}</div> : !done && <form onSubmit={event => {event.preventDefault();submit(answer);}}>
+        <div className="drill-entry-heading">
+          <label htmlFor="drill-answer">Your solution</label>
+          <button className="text-button" type="button" onClick={() => submit()}><Check size={18}/>I did it</button>
+        </div>
+        <input id="drill-answer" value={answer} onChange={event => setAnswer(event.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="R U R′ …"/>
+        <MovePad faces={challenge.allowed ? ['M', 'U'] : [...new Set(['R', 'L', 'U', 'F', 'B', 'D', ...challenge.solution.map(move => move.replace(/[2']$/, ''))])]} onMove={move => {
+          setAnswer(value => `${value} ${move}`.trim());
+          setFeedback('');
+        }}/>
+        <button className="button" disabled={!answer.trim()}>Check solution</button>
+      </form>}
       <p className={`drill-feedback${done ? ' success' : ''}`} role="status">{done && <Check size={18}/>} {feedback}{done && elapsed !== null ? ` · ${elapsed.toFixed(1)} s` : ''}</p>
       {revealed && <div className="drill-reference"><strong>{drill.recognition ? challenge.answer : 'Reference solution'}</strong><p>{challenge.solution.join(' ')}</p><button className="text-button" onClick={()=>setPlay(true)}>Play solution</button></div>}
       <div className="drill-actions">{done ? <><button className="icon-button" aria-label="Repeat this case" onClick={()=>next(drill,challenge)}><RotateCcw size={20}/></button><button className="button" onClick={()=>next(drill)}>Next case</button></> : <><button className="text-button" onClick={()=>{setRevealed(true);setFeedback('Reference shown · this attempt earns no XP.');}}>Show reference</button><button className="text-button" onClick={()=>next(drill)}>Skip case</button></>}</div>

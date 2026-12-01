@@ -11,7 +11,9 @@
 .drill-answers {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;}
 .drill-answers button {padding:8px 2px;font-size:.875rem;}
 .drill-setup p,.drill-reference p {font-family:monospace;overflow-wrap:anywhere;line-height:1.8;margin:6px 0 14px;}
-.drills-page form {display:grid;gap:10px;}.drills-page input {width:100%;min-height:48px;font-size:1rem;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.drills-page form {display:grid;gap:10px;}
+.drill-entry-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.drill-entry-heading label {font-size:.9375rem;}.drills-page input {width:100%;min-height:48px;font-size:1rem;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:12px;}
 .drill-feedback {min-height:24px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.875rem;}.drill-feedback.success {color:var(--success);}
 .drill-actions {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 max(12px,env(safe-area-inset-bottom));}.drill-actions>.button {flex:1;}
 .drill-reference {padding:16px 0;border-top:1px solid var(--border);}

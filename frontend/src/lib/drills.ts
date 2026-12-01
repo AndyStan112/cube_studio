@@ -39,13 +39,17 @@ export function drillShuffle(c: DrillCase): string[] {
     : c.goal === 'edge' || c.goal === 'cross' || c.goal === 'bottom-layer'
       ? ['U', 'R', 'L', 'F', 'B'] : [];
   if (!faces.length) return [];
-  const shuffle: string[] = [];
-  for (let i = 0; i < 3; i++) {
-    const choices = faces.filter(face => face !== shuffle.at(-1)?.[0]);
-    const face = choices[Math.floor(Math.random() * choices.length)];
-    shuffle.push(face + ['', "'", '2'][Math.floor(Math.random() * 3)]);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const shuffle: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const choices = faces.filter(face => face !== shuffle.at(-1)?.[0]);
+      const face = choices[Math.floor(Math.random() * choices.length)];
+      shuffle.push(face + ['', "'", '2'][Math.floor(Math.random() * 3)]);
+    }
+    const state = caseState([...c.solution, ...inverse(shuffle)]);
+    if (!goalMet(state, c.goal, c.target)) return shuffle;
   }
-  return shuffle;
+  return [];
 }
 
 export function prepareDrillCase(c: DrillCase, auf = '', shuffle: string[] = []): DrillCase {

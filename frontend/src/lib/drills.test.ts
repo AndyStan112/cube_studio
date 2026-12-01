@@ -22,6 +22,7 @@ describe('dedicated drills',()=>{
     expect(shuffle).toHaveLength(3);
     const challenge=prepareDrillCase(source,'U',shuffle);
     expect(setupMoves(challenge).slice(0,3)).toEqual(shuffle);
+    expect(goalMet(caseState(challenge.solution),'two-blocks')).toBe(false);
     expect(goalMet(caseState(challenge.solution),'left-block')).toBe(true);
     expect(evaluateDrill(challenge,challenge.solution.join(' ')).correct).toBe(true);
     const recognition=drillCases(drillsFor('roux').find(d=>d.recognition)!)[0];
