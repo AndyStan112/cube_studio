@@ -11,11 +11,16 @@ from model import solution
 from beginner import plan
 
 
-def solve(value, size, method=None):
+def solve(value, size, method=None, known=None):
     if method == 'beginner':
         if size != 3:
             raise ValueError('Beginner method requires a 3×3 state')
-        return plan(value)
+        return plan(value, known)
+    if method == 'roux':
+        if size != 3:
+            raise ValueError('Roux requires a 3×3 state')
+        from roux import plan_roux
+        return plan_roux(value, known)
     if method == 'meyer':
         if size != 4:
             raise ValueError('Meyer method requires a 4×4 state')
@@ -55,7 +60,7 @@ if __name__ == '__main__':
         data = json.load(sys.stdin)
         if data['size'] not in (3, 4, 5):
             raise ValueError('Unsupported cube size')
-        print(json.dumps(solve(data['facelets'], data['size'], data.get('method'))), flush=True)
+        print(json.dumps(solve(data['facelets'], data['size'], data.get('method'), data.get('known_techniques'))), flush=True)
     except Exception as error:
         print(json.dumps({'error': str(error)}), flush=True)
         sys.exit(1)

@@ -68,3 +68,6 @@
 @media(min-width:1000px) {.solver-flow {left:200px;}.solver-flow .solver-app-header {padding-inline:max(20px,calc((100% - 1100px)/2));}}
 @media(max-width:750px) {.solver-flow .guided-workspace {grid-template-columns:minmax(0,1fr);gap:4px;}.solver-flow .guided-workspace .cube-stage {height:clamp(200px,32dvh,300px);}.solver-flow .solver-cube-column > .solver-actions {padding:8px 0;}.solver-flow .guided-next {padding:0;}.solver-flow .guided-goal {padding:4px 0;}}
 @media(prefers-reduced-motion:reduce) {.solver-flow * {scroll-behavior:auto;transition:none;}}
+
+.solver-techniques {padding:12px 0;}.solver-techniques .check-setting {display:flex;align-items:center;gap:12px;min-height:48px;}.solver-techniques input {min-width:22px;min-height:22px;}.solver-techniques p {font-size:.875rem;line-height:1.6;}
+.solver-drill-actions {display:flex;gap:12px;flex-wrap:wrap;}

@@ -16,8 +16,9 @@ export type CubeTurn = {
   layer_count: number;
   amount: 1 | 2 | -1;
 };
-export type SolverMethod = "unrestricted" | "reduction" | "beginner" | "reduction_beginner" | "meyer";
+export type SolverMethod = "unrestricted" | "reduction" | "beginner" | "reduction_beginner" | "meyer" | "roux";
 export type Solution = {
+  known_techniques?: string[] | null;
   method?: SolverMethod;
   stages?: LessonStage[];
   chunks?: LessonChunk[];
@@ -44,7 +45,7 @@ export type Job = {
 };
 export const terminal = (job: Job) =>
   ["complete", "optimal_proved", "timed_out", "cancelled", "failed"].includes(job.status);
-export const solverRequest = (value: string, size: CubeSize = 3, method: SolverMethod = size === 3 ? "unrestricted" : "reduction") => ({
+export const solverRequest = (value: string, size: CubeSize = 3, method: SolverMethod = size === 3 ? "unrestricted" : "reduction", known?: string[]) => ({
   schema_version: 1,
   puzzle: { type: "cube", size },
   state: { encoding: "cube_facelets_v1", face_order: [...FACE_ORDER], value },
@@ -54,6 +55,7 @@ export const solverRequest = (value: string, size: CubeSize = 3, method: SolverM
     method,
     ...((method === "reduction_beginner" || method === "meyer") ? { post_reduction_method: "beginner" } : {}),
     constraints: [],
+    ...(known !== undefined ? { known_techniques: known } : {}),
   },
   execution: { fallback_after_ms: 5000, continue_search: true },
 });
@@ -63,7 +65,7 @@ export function verifySolution(value: string, solution: Solution, size: CubeSize
   if (
     solution.metric !== (size === 3 ? "HTM" : "OBTM") ||
     solution.move_count !== solution.notation.filter(m => size === 3 || !/^[xyz]/.test(m)).length ||
-    solution.notation.some((m) => !(size === 3 ? /^[URFDLB](2|')?$/.test(m) : /^(?:(?:[2-5])?[URFDLB]w?|[xyz])(2|')?$/.test(m)))
+    solution.notation.some((m) => !(size === 3 ? (solution.method === "roux" ? /^(?:[URFDLB]|2L)(2|')?$/.test(m) : /^[URFDLB](2|')?$/.test(m)) : /^(?:(?:[2-5])?[URFDLB]w?|[xyz])(2|')?$/.test(m)))
   )
     throw Error("Invalid solution response");
   const end = solution.notation.reduce(
@@ -73,11 +75,11 @@ export function verifySolution(value: string, solution: Solution, size: CubeSize
   if (cubiesToFacelets(end) !== solvedFacelets(size))
     throw Error("Solution does not solve the entered cube");
 }
-export async function createJob(value: string, size: CubeSize = 3, method?: SolverMethod) {
+export async function createJob(value: string, size: CubeSize = 3, method?: SolverMethod, known?: string[]) {
   validateFacelets(value, size);
   return api<Job>("/solver/jobs", {
     method: "POST",
-    body: JSON.stringify(solverRequest(value, size, method)),
+    body: JSON.stringify(solverRequest(value, size, method, known)),
     signal: AbortSignal.timeout(10000),
   });
 }

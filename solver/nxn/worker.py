@@ -41,7 +41,7 @@ class BigJob:
     def __init__(self, data, size):
         self.id = data['id']
         self.cancel = threading.Event()
-        self.state = {'status': 'searching', 'candidate': None, 'solution': None, 'progress': {'stage': 'method_planning' if data.get('method') in ('beginner', 'meyer', 'reduction_beginner') else 'reduction'}}
+        self.state = {'status': 'searching', 'candidate': None, 'solution': None, 'progress': {'stage': 'method_planning' if data.get('method') in ('beginner', 'roux', 'meyer', 'reduction_beginner') else 'reduction'}}
         self.lock = threading.Lock()
         self.thread = threading.Thread(target=self.run, args=(data, size), daemon=True)
         self.thread.start()
@@ -61,7 +61,7 @@ class BigJob:
                 process = subprocess.Popen([sys.executable, str(Path(__file__).with_name('run.py'))], cwd=work,
                                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                            text=True, start_new_session=True)
-                process.stdin.write(json.dumps({'facelets': data['facelets'], 'size': size, 'method': data.get('method')}))
+                process.stdin.write(json.dumps({'facelets': data['facelets'], 'size': size, 'method': data.get('method'), 'known_techniques': data.get('known_techniques')}))
                 process.stdin.close()
                 process.stdin = None
                 deadline = time.monotonic() + min(300000, max(1, int(data.get('budget_ms', 300000)))) / 1000

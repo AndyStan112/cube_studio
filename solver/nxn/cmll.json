@@ -1,0 +1,752 @@
+[
+  {
+    "skill": "study-cmll-solved",
+    "name": "O Adjacent",
+    "moves": [
+      "R",
+      "U",
+      "R'",
+      "F'",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "R'",
+      "F",
+      "R2",
+      "U'",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-solved",
+    "name": "O Diagonal",
+    "moves": [
+      "F",
+      "R",
+      "U'",
+      "R'",
+      "U'",
+      "R",
+      "U",
+      "R'",
+      "F'",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "R'",
+      "F",
+      "R",
+      "F'"
+    ]
+  },
+  {
+    "skill": "study-cmll-h",
+    "name": "H Columns",
+    "moves": [
+      "U",
+      "R",
+      "U",
+      "R'",
+      "U",
+      "R",
+      "U'",
+      "R'",
+      "U",
+      "R",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-h",
+    "name": "H Rows",
+    "moves": [
+      "F",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "F'"
+    ]
+  },
+  {
+    "skill": "study-cmll-h",
+    "name": "H Column",
+    "moves": [
+      "R'",
+      "F2",
+      "D",
+      "R2",
+      "U",
+      "R2",
+      "D'",
+      "F2",
+      "R"
+    ]
+  },
+  {
+    "skill": "study-cmll-h",
+    "name": "H Row",
+    "moves": [
+      "U2",
+      "R",
+      "2L'",
+      "U'",
+      "R2",
+      "2L2",
+      "D'",
+      "R",
+      "2L'",
+      "U'",
+      "R'",
+      "2L",
+      "D",
+      "R2",
+      "2L2",
+      "U",
+      "R'",
+      "2L"
+    ]
+  },
+  {
+    "skill": "study-cmll-pi",
+    "name": "Pi Right Bar",
+    "moves": [
+      "F",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "F'"
+    ]
+  },
+  {
+    "skill": "study-cmll-pi",
+    "name": "Pi Down Slash",
+    "moves": [
+      "U",
+      "F",
+      "R'",
+      "F'",
+      "R",
+      "U2",
+      "R",
+      "U'",
+      "R'",
+      "U",
+      "R",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-pi",
+    "name": "Pi X",
+    "moves": [
+      "R'",
+      "F2",
+      "D",
+      "R2",
+      "U'",
+      "R2",
+      "D'",
+      "F2",
+      "R"
+    ]
+  },
+  {
+    "skill": "study-cmll-pi",
+    "name": "Pi Up Slash",
+    "moves": [
+      "R",
+      "U2",
+      "R'",
+      "U'",
+      "R",
+      "U",
+      "R'",
+      "U2",
+      "R'",
+      "F",
+      "R",
+      "F'"
+    ]
+  },
+  {
+    "skill": "study-cmll-pi",
+    "name": "Pi Columns",
+    "moves": [
+      "U'",
+      "R",
+      "2L'",
+      "U'",
+      "R2",
+      "2L2",
+      "D'",
+      "R",
+      "2L'",
+      "U",
+      "R'",
+      "2L",
+      "D",
+      "R2",
+      "2L2",
+      "U",
+      "R'",
+      "2L"
+    ]
+  },
+  {
+    "skill": "study-cmll-pi",
+    "name": "Pi Left Bar",
+    "moves": [
+      "U'",
+      "R'",
+      "U'",
+      "R'",
+      "F",
+      "R",
+      "F'",
+      "R",
+      "U'",
+      "R'",
+      "U2",
+      "R"
+    ]
+  },
+  {
+    "skill": "study-cmll-u",
+    "name": "U Up Slash",
+    "moves": [
+      "U2",
+      "R2",
+      "D",
+      "R'",
+      "U2",
+      "R",
+      "D'",
+      "R'",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-u",
+    "name": "U Down Slash",
+    "moves": [
+      "R2",
+      "D'",
+      "R",
+      "U2",
+      "R'",
+      "D",
+      "R",
+      "U2",
+      "R"
+    ]
+  },
+  {
+    "skill": "study-cmll-u",
+    "name": "U Bottom Row",
+    "moves": [
+      "R'",
+      "U'",
+      "R",
+      "U'",
+      "R'",
+      "U2",
+      "R2",
+      "U",
+      "R'",
+      "U",
+      "R",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-u",
+    "name": "U Rows",
+    "moves": [
+      "U'",
+      "F",
+      "R2",
+      "D",
+      "R'",
+      "U",
+      "R",
+      "D'",
+      "R2",
+      "U'",
+      "F'"
+    ]
+  },
+  {
+    "skill": "study-cmll-u",
+    "name": "U X",
+    "moves": [
+      "U2",
+      "R",
+      "2L'",
+      "U'",
+      "R'",
+      "2L",
+      "U",
+      "R'",
+      "2L",
+      "D'",
+      "R",
+      "2L'",
+      "U'",
+      "R'",
+      "2L",
+      "D",
+      "R",
+      "2L'"
+    ]
+  },
+  {
+    "skill": "study-cmll-u",
+    "name": "U Upper Row",
+    "moves": [
+      "U'",
+      "F",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "F'"
+    ]
+  },
+  {
+    "skill": "study-cmll-t",
+    "name": "T Left Bar",
+    "moves": [
+      "U'",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "R'",
+      "F",
+      "R",
+      "F'"
+    ]
+  },
+  {
+    "skill": "study-cmll-t",
+    "name": "T Right Bar",
+    "moves": [
+      "U",
+      "L'",
+      "U'",
+      "L",
+      "U",
+      "L",
+      "F'",
+      "L'",
+      "F"
+    ]
+  },
+  {
+    "skill": "study-cmll-t",
+    "name": "T Rows",
+    "moves": [
+      "R",
+      "U2",
+      "R'",
+      "U'",
+      "R",
+      "U'",
+      "R2",
+      "U2",
+      "R",
+      "U",
+      "R'",
+      "U",
+      "R"
+    ]
+  },
+  {
+    "skill": "study-cmll-t",
+    "name": "T Bottom Row",
+    "moves": [
+      "R'",
+      "2L",
+      "U",
+      "R",
+      "2L'",
+      "U2",
+      "R2",
+      "F",
+      "R",
+      "F'",
+      "R"
+    ]
+  },
+  {
+    "skill": "study-cmll-t",
+    "name": "T Top Row",
+    "moves": [
+      "R'",
+      "2L",
+      "D'",
+      "R",
+      "2L'",
+      "U",
+      "R'",
+      "2L",
+      "D",
+      "R",
+      "2L'",
+      "U'",
+      "R",
+      "2L'",
+      "U",
+      "R'",
+      "2L"
+    ]
+  },
+  {
+    "skill": "study-cmll-t",
+    "name": "T Columns",
+    "moves": [
+      "U2",
+      "R",
+      "2L'",
+      "U'",
+      "R2",
+      "2L2",
+      "D'",
+      "R",
+      "2L'",
+      "U2",
+      "R'",
+      "2L",
+      "D",
+      "R2",
+      "2L2",
+      "U",
+      "R'",
+      "2L"
+    ]
+  },
+  {
+    "skill": "study-cmll-sune",
+    "name": "Sune Left Bar",
+    "moves": [
+      "U",
+      "R",
+      "U",
+      "R'",
+      "U",
+      "R",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-sune",
+    "name": "Sune X",
+    "moves": [
+      "U",
+      "L'",
+      "U2",
+      "L",
+      "U2",
+      "R",
+      "2L'",
+      "U'",
+      "R'",
+      "2L",
+      "F"
+    ]
+  },
+  {
+    "skill": "study-cmll-sune",
+    "name": "Sune Up Slash",
+    "moves": [
+      "U",
+      "F",
+      "R'",
+      "F'",
+      "R",
+      "U2",
+      "R",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-sune",
+    "name": "Sune Columns",
+    "moves": [
+      "U",
+      "R",
+      "U",
+      "R'",
+      "U'",
+      "R'",
+      "F",
+      "R",
+      "F'",
+      "R",
+      "U",
+      "R'",
+      "U",
+      "R",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-sune",
+    "name": "Sune Right Bar",
+    "moves": [
+      "U'",
+      "R",
+      "U",
+      "R'",
+      "U",
+      "R'",
+      "F",
+      "R",
+      "F'",
+      "R",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-sune",
+    "name": "Sune Down Slash",
+    "moves": [
+      "U",
+      "R",
+      "2L'",
+      "U'",
+      "R'",
+      "2L",
+      "F",
+      "R'",
+      "F'",
+      "R"
+    ]
+  },
+  {
+    "skill": "study-cmll-anti-sune",
+    "name": "Anti Sune Right Bar",
+    "moves": [
+      "U",
+      "R'",
+      "U'",
+      "R",
+      "U'",
+      "R'",
+      "U2",
+      "R"
+    ]
+  },
+  {
+    "skill": "study-cmll-anti-sune",
+    "name": "Anti Sune Columns",
+    "moves": [
+      "U2",
+      "R",
+      "U",
+      "R2",
+      "F'",
+      "R",
+      "2L'",
+      "F",
+      "R",
+      "U'",
+      "R2",
+      "2L2",
+      "F",
+      "R",
+      "2L'"
+    ]
+  },
+  {
+    "skill": "study-cmll-anti-sune",
+    "name": "Anti Sune Down Slash",
+    "moves": [
+      "U'",
+      "F'",
+      "L",
+      "F",
+      "L'",
+      "U2",
+      "L'",
+      "U2",
+      "L"
+    ]
+  },
+  {
+    "skill": "study-cmll-anti-sune",
+    "name": "Anti Sune X",
+    "moves": [
+      "U'",
+      "R",
+      "U2",
+      "R'",
+      "U2",
+      "R'",
+      "F",
+      "R",
+      "F'"
+    ]
+  },
+  {
+    "skill": "study-cmll-anti-sune",
+    "name": "Anti Sune Up Slash",
+    "moves": [
+      "U'",
+      "R'",
+      "F",
+      "R",
+      "F'",
+      "R",
+      "2L'",
+      "U",
+      "R'",
+      "2L"
+    ]
+  },
+  {
+    "skill": "study-cmll-anti-sune",
+    "name": "Anti Sune Left Bar",
+    "moves": [
+      "U",
+      "R",
+      "U2",
+      "R'",
+      "F",
+      "R'",
+      "F'",
+      "R",
+      "U'",
+      "R",
+      "U'",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-l",
+    "name": "L Best",
+    "moves": [
+      "U'",
+      "F'",
+      "R",
+      "2L'",
+      "U",
+      "R'",
+      "2L",
+      "U'",
+      "R'",
+      "2L",
+      "F",
+      "R",
+      "2L'"
+    ]
+  },
+  {
+    "skill": "study-cmll-l",
+    "name": "L Good",
+    "moves": [
+      "U2",
+      "F",
+      "R'",
+      "F'",
+      "R",
+      "U",
+      "R",
+      "U'",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-l",
+    "name": "L Pure",
+    "moves": [
+      "R",
+      "U",
+      "R'",
+      "U",
+      "R",
+      "U'",
+      "R'",
+      "U",
+      "R",
+      "U'",
+      "R'",
+      "U",
+      "R",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-l",
+    "name": "L Front Commutator",
+    "moves": [
+      "U2",
+      "R",
+      "U2",
+      "R",
+      "D",
+      "R'",
+      "U2",
+      "R",
+      "D'",
+      "R2"
+    ]
+  },
+  {
+    "skill": "study-cmll-l",
+    "name": "L Diagonal",
+    "moves": [
+      "U2",
+      "R",
+      "U2",
+      "R2",
+      "F",
+      "R",
+      "F'",
+      "R",
+      "U2",
+      "R'"
+    ]
+  },
+  {
+    "skill": "study-cmll-l",
+    "name": "L Back Commutator",
+    "moves": [
+      "U",
+      "R'",
+      "U2",
+      "R'",
+      "D'",
+      "R",
+      "U2",
+      "R'",
+      "D",
+      "R2"
+    ]
+  }
+]

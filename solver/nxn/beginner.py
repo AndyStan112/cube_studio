@@ -114,7 +114,7 @@ class Lesson:
         return result
 
 
-def plan(value):
+def plan(value, known=None):
     lesson = Lesson(value)
     top_turns = [alg('Top-layer setup', m) for m in ('U', "U'", 'U2')]
 
@@ -169,6 +169,25 @@ def plan(value):
                                         goal=lambda state: all(state[i] < 9 for i in range(0, 8, 2))),
                                  'This short sequence flips top edges while restoring the first two layers. Use the indicated working face for this case.'),
                  lambda: all(lesson.value[i] == 'U' for i in (1, 3, 5, 7)) and fixed(EDGES[4:] + CORNERS[4:]))
+
+    if known is not None:
+        from roux import shortest
+        def taught(slots, actions, goal=None):
+            for name, moves in shortest(lesson.value, slots, actions, goal=goal):
+                lesson.add(name, moves, 'Use the learned sequence and top setups; complete the action before checking the cube.')
+        sune = alg('Sune · orient corners', "R U R' U R U2 R'")
+        lesson.stage('yellow-corner-orientation', 'Orient yellow corners', 'Use Sune and top setups.', 'All yellow stickers face up; F2L is restored.',
+                     lambda:taught(CORNERS[:4], top_turns+[sune], lambda state:all(state[i]<9 for i in range(0,12,3))),
+                     lambda:all(lesson.value[i]=='U' for i in (0,2,6,8)) and fixed(EDGES[4:]+CORNERS[4:]))
+        j = alg('J perm · place corners', "R U R' F' R U R' U' R' F R2 U' R'")
+        lesson.stage('yellow-corner-permutation', 'Place yellow corners', 'Use the J permutation you learned.', 'All corners match their centers; F2L is restored.',
+                     lambda:taught(CORNERS[:4],top_turns+[j]), lambda:fixed(CORNERS+EDGES[4:]))
+        cycle = alg('Cycle the last edges', "R U' R U R U R U' R' U' R2")
+        # Conjugated U setups preserve corner alignment at each full action.
+        cycles = [(name, setup+moves+inverse(setup)) for name,moves in [cycle] for setup in ([],['U'],['U2'],["U'"])]
+        lesson.stage('yellow-edge-finish', 'Cycle the last edges', 'Finish with your learned edge cycle.', 'Every face is solved.',
+                     lambda:taught(EDGES[:4],cycles),lambda:lesson.value==HOME)
+        return lesson.result()
 
     lesson.stage('yellow-edge-positions', 'Match the yellow edges to their centers',
                  'The yellow cross is made. Turn the top to line up side colors, then cycle the remaining top edges. The corners may change during this step.',

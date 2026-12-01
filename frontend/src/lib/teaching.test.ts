@@ -55,3 +55,10 @@ describe('method-constrained teaching boundary', () => {
     expect(moveDescription("x'")).toContain('rotate the whole cube');
   });
 });
+
+import learnedFixtures from './fixtures/learned-solves.json';
+describe('learned-method playback',()=>{
+  for(const fixture of learnedFixtures) it(`replays actual Python ${fixture.solution.method} output through independent viewer geometry`,()=>{
+    verifySolution(fixture.facelets,fixture.solution as Solution,3);
+  });
+});

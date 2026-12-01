@@ -9,6 +9,14 @@ function turnLabel(move: string) {
   return `${face ?? move}${layers} · ${move.endsWith('2') ? 'half turn' : move.endsWith("'") ? 'counterclockwise' : 'clockwise'}`;
 }
 const goals: Record<string,string> = {
+  'roux-first-block':'The left base and both corner-edge pairs match their centers.',
+  'roux-second-block':'Both side blocks are solved.',
+  'roux-corner-orientation':'All yellow corner stickers face up. Both blocks are restored.',
+  'roux-corner-permutation':'All corners match their centers.',
+  'roux-last-six-edges':'All six faces, including centers, are solved.',
+  'yellow-corner-orientation':'All yellow stickers face up. The first two layers are restored.',
+  'yellow-corner-permutation':'All corners match their centers.',
+  'yellow-edge-finish':'Every face is solved.',
   'white-cross':'Four white edges below. Each side color matches its center.',
   'white-corners':'One white face, with matching side colors all the way around.',
   'middle-edges':'The bottom two layers are solved.',

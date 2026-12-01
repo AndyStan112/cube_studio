@@ -60,6 +60,7 @@ class Options(Strict):
     method: str = "unrestricted"
     constraints: list[Constraint] = Field(default_factory=list, max_length=16)
     post_reduction_method: str | None = None
+    known_techniques: list[str] | None = Field(default=None, max_length=256)
 
 
 class Execution(Strict):
@@ -182,14 +183,26 @@ def validate_request(data: Request):
     big = data.puzzle.size in (4, 5)
     if data.solver.metric != ("OBTM" if big else "HTM"):
         unsupported.append("metric")
-    teaching = data.solver.method in ("beginner", "reduction_beginner", "meyer")
+    teaching = data.solver.method in ("beginner", "roux", "reduction_beginner", "meyer")
     if data.solver.objective != ("solution" if big or teaching else "optimal"):
         unsupported.append("objective")
-    methods = {3: ("unrestricted", "beginner"), 4: ("reduction", "reduction_beginner", "meyer"), 5: ("reduction", "reduction_beginner")}
+    methods = {3: ("unrestricted", "beginner", "roux"), 4: ("reduction", "reduction_beginner", "meyer"), 5: ("reduction", "reduction_beginner")}
     if data.solver.method not in methods.get(data.puzzle.size, ()):
         unsupported.append("method")
     if data.solver.post_reduction_method is not None and (not big or data.solver.method not in ("reduction_beginner", "meyer") or data.solver.post_reduction_method != "beginner"):
         unsupported.append("post_reduction_method")
+    known = data.solver.known_techniques
+    if known is not None:
+        if data.solver.method not in ('beginner', 'roux') or not all(0 < len(s) <= 80 for s in known):
+            unsupported.append('known_techniques')
+        else:
+            required = {'beginner': ['white-cross', 'white-corners', 'middle-edges', 'yellow-cross', 'sune', 'j-perm', 'beginner-finish'],
+                        'roux': ['first-block', 'second-block', 'slice-turns', 'sune', 'j-perm', 'roux-arrow', 'roux-lr', 'roux-finish']}[data.solver.method]
+            missing = [s for s in required if s not in known]
+            if data.solver.method == 'roux' and not {'loading-spot','two-lines'}.intersection(known):
+                missing.append('loading-spot')
+            if missing:
+                raise HTTPException(422, {'code':'missing_techniques', 'message':'Pass the required skills in Learn before syncing this method.', 'skills':missing})
     if data.solver.constraints:
         unsupported.append("constraints")
     if unsupported:

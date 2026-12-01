@@ -2,10 +2,10 @@ import type { CubeEvent } from './puzzles';
 import { readStored, writeStored } from './offline';
 
 export type SkillProgress = { lesson: boolean; drills: number; passed: boolean; passedAt?: string };
-export type XPContext = { method?: string; methodId?: string; event?: CubeEvent; sessionId?: string; cubeId?: string; manual?: boolean };
-export type XPEvent = XPContext & { id: string; source: 'lesson' | 'drill' | 'test' | 'timer' | 'legacy'; amount: number; createdAt: string; skillId?: string; solveId?: string; repeat: boolean };
+export type XPContext = { method?: string; methodId?: string; event?: CubeEvent; sessionId?: string; cubeId?: string; manual?: boolean; drillId?: string; caseId?: string; turns?: number; durationMs?: number };
+export type XPEvent = XPContext & { id: string; source: 'lesson' | 'drill' | 'test' | 'timer' | 'legacy'; amount: number; createdAt: string; skillId?: string; solveId?: string; attemptId?: string; repeat: boolean };
 export type LearningProgress = { ledger: XPEvent[]; xp: number; skills: Record<string, SkillProgress>; rewardedSolves: string[] };
-export type LearningAction = ({ type: 'lesson' | 'drill' | 'test'; skill: string } | { type: 'solve'; id: string; dnf: boolean }) & XPContext;
+export type LearningAction = ({ type: 'lesson' | 'drill' | 'test'; skill: string } | { type: 'solve'; id: string; dnf: boolean } | { type: 'exercise'; id: string; skill: string }) & XPContext;
 export const emptyLearning = (): LearningProgress => ({ ledger: [], xp: 0, skills: {}, rewardedSolves: [] });
 export const learningKey = (userId?: string) => `cube-studio-learning-v1:${userId ?? 'guest'}`;
 export const blankSkill = (): SkillProgress => ({ lesson: false, drills: 0, passed: false });
@@ -25,9 +25,10 @@ export function levelInfo(xp: number) {
 }
 export const drillReward = (completed: number) => Math.max(5, Math.round(20 / Math.sqrt(completed + 1)));
 export function earnLearning(progress: LearningProgress, action: LearningAction): { progress: LearningProgress; earned: number } {
-  const { method, event, sessionId, cubeId, manual } = action;
+  const { method, event, sessionId, cubeId, manual, drillId, caseId, turns, durationMs } = action;
   const methodId = action.methodId ?? (method && ['beginner','roux','cfop','zz','reduction','meyer'].includes(method.toLowerCase()) ? method.toLowerCase() : undefined);
-  const record = (amount: number, source: XPEvent['source'], repeat: boolean, extra: Partial<XPEvent> = {}): XPEvent => ({ id: crypto.randomUUID(), source, amount, createdAt: new Date().toISOString(), repeat, method, methodId, event, sessionId, cubeId, manual, ...extra });
+  const record = (amount: number, source: XPEvent['source'], repeat: boolean, extra: Partial<XPEvent> = {}): XPEvent => ({ id: crypto.randomUUID(), source, amount, createdAt: new Date().toISOString(), repeat, method, methodId, event, sessionId, cubeId, manual, drillId, caseId, turns, durationMs, ...extra });
+  if (action.type === 'exercise' && progress.ledger.some(e => e.attemptId === action.id)) return { progress, earned: 0 };
   if (action.type === 'solve') {
     if (action.dnf || progress.rewardedSolves.includes(action.id)) return { progress, earned: 0 };
     return { progress: { ...progress, xp: progress.xp + 10, ledger: [...progress.ledger, record(10, 'timer', false, { solveId: action.id })], rewardedSolves: [...progress.rewardedSolves, action.id] }, earned: 10 };
@@ -35,8 +36,8 @@ export function earnLearning(progress: LearningProgress, action: LearningAction)
   const previous = progress.skills[action.skill] ?? blankSkill();
   let earned = 0, skill = { ...previous };
   if (action.type === 'lesson' && !previous.lesson) { earned = 25; skill.lesson = true; }
-  if (action.type === 'drill' && previous.lesson) { earned = drillReward(previous.drills); skill.drills++; }
+  if ((action.type === 'drill' && previous.lesson) || action.type === 'exercise') { earned = drillReward(previous.drills); skill.drills++; }
   if (action.type === 'test' && previous.lesson && previous.drills > 0 && !previous.passed) { earned = 150; skill.passed = true; skill.passedAt = new Date().toISOString(); }
   if (!earned) return { progress, earned: 0 };
-  return { progress: { ...progress, xp: progress.xp + earned, ledger: [...progress.ledger, record(earned, action.type, action.type === 'drill' && previous.drills > 0, { skillId: action.skill })], skills: { ...progress.skills, [action.skill]: skill } }, earned };
+  return { progress: { ...progress, xp: progress.xp + earned, ledger: [...progress.ledger, record(earned, action.type === 'exercise' ? 'drill' : action.type, (action.type === 'drill' || action.type === 'exercise') && previous.drills > 0, { skillId: action.skill, ...(action.type === 'exercise' ? {attemptId:action.id} : {}) })], skills: { ...progress.skills, [action.skill]: skill } }, earned };
 }

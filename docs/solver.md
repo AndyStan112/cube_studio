@@ -330,3 +330,46 @@ intuitive block building and slice-based pairing are future improvements.
 
 Meyer stage order was checked against the
 [Speedsolving method reference](https://www.speedsolving.com/wiki/index.php/Meyer_method).
+
+## Learned techniques and Roux drills
+
+3×3 guided requests also accept `method: "roux"` and an optional
+`solver.known_techniques` array of passed curriculum skill IDs. Omit the field for
+an unrestricted teaching repertoire. An empty array means no learned techniques,
+not “use everything”. The API rejects synced requests missing required method
+skills with `missing_techniques`; big-cube technique sync is not supported.
+Learning progress and the sync preference are read from this device; this does
+not sync learning records between devices or fetch a server-side skill profile.
+
+The Roux planner builds and checks both side blocks, orients and permutes corners,
+then finishes the six remaining edges and centers with U and middle-slice turns.
+`2L` denotes M in the existing structured move protocol. Loading-spot construction
+connects a corner-edge pair before inserting it against the base. The optional
+`two-lines` route keeps its completed three-piece line intact while preparing the
+other line, then joins them. Only passed routes are considered in synced mode;
+the planner compares their first-block turn counts. Learned full-CMLL families
+can replace the Sune/J-perm finish when their available actions give a shorter
+corner solution. The worker's compact CMLL repertoire is in `solver/nxn/cmll.json`;
+`test_learned_cmll_algorithms_match_catalog_and_preserve_blocks` checks it against
+the canonical algorithm catalog. Keep these records aligned when editing CMLL.
+
+Search minimizes turns over the available actions for each placement, not over
+every possible complete method solve. Placement order and block choices remain
+conservative. These results are verified teaching solutions, not global or
+method-wide optimality proofs. Synced Beginner solving uses the curriculum's
+Sune, J perm and final edge cycle rather than the older corner-twist finish.
+
+Drills is available between Solver and Stats. It includes mixed two-look CMLL
+orientation/permutation recognition, right-block pairing cases that preserve the
+left block, and curriculum case practice by method. Cases can be repeated or
+skipped; solutions are checked geometrically, and alternative valid sequences
+are accepted. Turn counts are compared with a reference, which is not presented
+as a shortest-solution proof. The reference can be revealed and replayed; that
+attempt earns no XP. A subsequent unassisted repetition can earn XP.
+
+Successful unassisted repetitions use the existing decreasing drill reward and
+profile-local XP ledger, including method, skill, case, turn count, duration and
+an attempt ID that prevents duplicate awards. Drill XP does not mark a skill
+passed or unlock an unfamiliar solver technique. Solver results link directly to
+the Roux drills. Active drill state survives ordinary app-tab switching; a page
+reload ends the current repetition, while earned XP remains stored.

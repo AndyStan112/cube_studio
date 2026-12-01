@@ -1,6 +1,6 @@
 import { logDiagnostic } from './lib/diagnostics';
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Box, Layers3, Timer, X, ChartNoAxesCombined, Settings, GraduationCap } from "lucide-react";
+import { ArrowLeft, Box, Layers3, Timer, X, ChartNoAxesCombined, Settings, GraduationCap, Target } from "lucide-react";
 import {
   api,
   ApiError,
@@ -23,12 +23,15 @@ import { useLearning } from "./lib/useLearning";
 import SettingsPage from "./components/SettingsPage";
 import StatsPage from "./components/StatsPage";
 import { readTraining, storeTraining, type TrainingData } from "./lib/training";
-type Page = "timer" | "algorithms" | "solver" | "stats" | "settings" | "learn";
+import DrillsPage from "./components/DrillsPage";
+type Page = "drills" | "timer" | "algorithms" | "solver" | "stats" | "settings" | "learn";
 export default function App() {
   const [event, setEvent] = useState<CubeEvent>(() => {
     const saved = readStored<CubeEvent>("cube-studio-event-v1", "333");
     return cubeEvents.includes(saved) ? saved : "333";
   });
+  const [drillTarget,setDrillTarget] = useState<string | undefined>();
+  const openDrill = (skill: string) => {setDrillTarget(skill);setPage("drills");};
   const [practiceOpen, setPracticeOpen] = useState(false);
   const [timerLocked, setTimerLocked] = useState(false);
   const scrambleTicket = useRef(0);
@@ -167,6 +170,7 @@ export default function App() {
             <Box size={20} />
             Solver
           </button>
+          <button className={page === "drills" ? "nav-link active" : "nav-link"} onClick={() => {setDrillTarget(undefined);setPage("drills");}}><Target size={20}/>Drills</button>
           <button className={page === "stats" ? "nav-link active" : "nav-link"} onClick={() => setPage("stats")}><ChartNoAxesCombined size={20} />Stats</button>
         </nav>
       </aside>
@@ -178,7 +182,7 @@ export default function App() {
               ? "Timer"
               : page === "solver"
                 ? "Solver"
-                : page === "learn" ? "Learn" : page === "stats" ? "Statistics" : page === "settings" ? "Settings" : "Algorithms"}
+                : page === "drills" ? "Drills" : page === "learn" ? "Learn" : page === "stats" ? "Statistics" : page === "settings" ? "Settings" : "Algorithms"}
           </h1>
           <div className="topbar-right">
             <label className="puzzle-picker" hidden={page !== "timer" && page !== "algorithms"}>
@@ -229,9 +233,10 @@ export default function App() {
               }}
               onSolveSaved={(solve, manual) => award({ type: 'solve', id: solve.id, dnf: solve.penalty === 'DNF', event: solve.event ?? event, method: solve.method, sessionId: solve.session_id, cubeId: solve.cube, manual })}
             /></div>
+          <div hidden={page !== "drills"}><DrillsPage active={page === "drills"} key={`${user?.id ?? "guest"}:${drillTarget ?? "browse"}`} {...{progress,award}} initialDrill={drillTarget} onLearn={() => setPage("learn")} /></div>
           {page === "solver" ? (
             <>
-              <SolverPage key={event} size={puzzles[event].size} training={training} updateTraining={updateTraining} onClose={closeSolver} onSizeChange={selectSolverSize} />
+              <SolverPage progress={progress} onLearn={() => setPage("learn")} onDrill={openDrill} key={event} size={puzzles[event].size} training={training} updateTraining={updateTraining} onClose={closeSolver} onSizeChange={selectSolverSize} />
               {event !== "333" && <details className="card practice-panel" onToggle={e => setPracticeOpen(e.currentTarget.open)}>
                 <summary>Scramble playback and return sequence</summary>
                 {practiceOpen && <BigCubePractice key={event} event={event} scramble={scramble?.event === event ? scramble : null} />}
@@ -266,6 +271,7 @@ export default function App() {
           <Box size={19} />
           Solver
         </button>
+        <button className={page === "drills" ? "active" : ""} onClick={() => {setDrillTarget(undefined);setPage("drills");}}><Target size={19}/>Drills</button>
         <button className={page === "stats" ? "active" : ""} onClick={() => setPage("stats")}><ChartNoAxesCombined size={19} />Stats</button>
       </nav>
       {authOpen && (

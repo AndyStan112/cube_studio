@@ -1,0 +1,1655 @@
+[
+  {
+    "facelets": "FRUFUUDDBRFFRRBRFURBURFBBLFUDDUDLBBLDDBRLFDLLRDLUBUFLL",
+    "solution": {
+      "notation": [
+        "D'",
+        "U2",
+        "R'",
+        "F",
+        "B'",
+        "B'",
+        "R'",
+        "R",
+        "U'",
+        "R'"
+      ],
+      "moves": [
+        {
+          "kind": "cube_layer_turn",
+          "face": "D",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        }
+      ],
+      "move_count": 10,
+      "metric": "HTM",
+      "verified": true,
+      "optimality": "unproved",
+      "method": "roux",
+      "stages": [
+        {
+          "id": "roux-first-block",
+          "title": "First block",
+          "explanation": "Build a left 1\u00d72\u00d73 block using a learned route.",
+          "checkpoint": "The left base and both corner-edge pairs match their centers.",
+          "start": 0,
+          "end": 6,
+          "skipped": false,
+          "verified": true
+        },
+        {
+          "id": "roux-second-block",
+          "title": "Second block",
+          "explanation": "Use the free R, U and middle layers to pair the right pieces.",
+          "checkpoint": "Both side blocks are solved.",
+          "start": 6,
+          "end": 10,
+          "skipped": false,
+          "verified": true
+        },
+        {
+          "id": "roux-corner-orientation",
+          "title": "CMLL \u00b7 orient corners",
+          "explanation": "Recognize corner orientation, ignoring edges.",
+          "checkpoint": "All four top corner stickers face up; both blocks are restored.",
+          "start": 10,
+          "end": 10,
+          "skipped": true,
+          "verified": true
+        },
+        {
+          "id": "roux-corner-permutation",
+          "title": "CMLL \u00b7 place corners",
+          "explanation": "Match side stickers and place the corners.",
+          "checkpoint": "All corners and both side blocks are solved.",
+          "start": 10,
+          "end": 10,
+          "skipped": true,
+          "verified": true
+        },
+        {
+          "id": "roux-last-six-edges",
+          "title": "Last six edges",
+          "explanation": "Use only U and the middle slice to finish edges and align centers.",
+          "checkpoint": "All six faces, including centers, are solved.",
+          "start": 10,
+          "end": 10,
+          "skipped": true,
+          "verified": true
+        }
+      ],
+      "chunks": [
+        {
+          "name": "Place the left base edge",
+          "explanation": "Complete this action before checking the protected pieces. Choose the fewest turns among the available teaching actions.",
+          "start": 0,
+          "end": 1
+        },
+        {
+          "name": "Loading spot \u00b7 connect pair",
+          "explanation": "Connect the matching corner and edge in the workspace before joining the pair to the base edge.",
+          "start": 1,
+          "end": 3
+        },
+        {
+          "name": "Loading spot \u00b7 join pair to base",
+          "explanation": "Insert the connected pair against the left base edge.",
+          "start": 3,
+          "end": 4
+        },
+        {
+          "name": "Loading spot \u00b7 connect pair",
+          "explanation": "Connect the matching corner and edge in the workspace before joining the pair to the base edge.",
+          "start": 4,
+          "end": 5
+        },
+        {
+          "name": "Loading spot \u00b7 join pair to base",
+          "explanation": "Insert the connected pair against the left base edge.",
+          "start": 5,
+          "end": 6
+        },
+        {
+          "name": "Place the right base edge",
+          "explanation": "Complete this action before checking the protected pieces. Choose the fewest turns among the available teaching actions.",
+          "start": 6,
+          "end": 7
+        },
+        {
+          "name": "Second block \u00b7 load and insert pair",
+          "explanation": "Complete this action before checking the protected pieces. Choose the fewest turns among the available teaching actions.",
+          "start": 7,
+          "end": 10
+        }
+      ],
+      "post_reduction_method": null,
+      "known_techniques": [
+        "loading-spot",
+        "first-block",
+        "slice-turns",
+        "second-block",
+        "sune",
+        "j-perm",
+        "roux-arrow",
+        "roux-lr",
+        "roux-finish"
+      ]
+    },
+    "scramble": [
+      "R",
+      "U",
+      "F'",
+      "B2",
+      "R",
+      "D",
+      "U2"
+    ]
+  },
+  {
+    "facelets": "FRUFUUDDBRFFRRBRFURBURFBBLFUDDUDLBBLDDBRLFDLLRDLUBUFLL",
+    "solution": {
+      "notation": [
+        "B'",
+        "R",
+        "L",
+        "F'",
+        "D",
+        "F",
+        "D'",
+        "U2",
+        "B2",
+        "B",
+        "U",
+        "B'",
+        "R",
+        "U",
+        "R'",
+        "U",
+        "F",
+        "U",
+        "F'",
+        "B",
+        "U",
+        "B'",
+        "U2",
+        "L",
+        "U",
+        "L'",
+        "B",
+        "U",
+        "B'",
+        "U'",
+        "B",
+        "U",
+        "B'",
+        "U2",
+        "U",
+        "R",
+        "U'",
+        "R'",
+        "U'",
+        "F'",
+        "U",
+        "F",
+        "U",
+        "L",
+        "U'",
+        "L'",
+        "U'",
+        "B'",
+        "U",
+        "B",
+        "U'",
+        "L'",
+        "U",
+        "L",
+        "U",
+        "F",
+        "U'",
+        "F'",
+        "U",
+        "U",
+        "L",
+        "U'",
+        "L'",
+        "U'",
+        "B'",
+        "U",
+        "B",
+        "U",
+        "U'",
+        "R'",
+        "U",
+        "R",
+        "U",
+        "B",
+        "U'",
+        "B'",
+        "R",
+        "B",
+        "U",
+        "B'",
+        "U'",
+        "R'",
+        "F",
+        "R",
+        "U",
+        "R'",
+        "U'",
+        "F'",
+        "R",
+        "U",
+        "R'",
+        "U",
+        "R",
+        "U2",
+        "R'",
+        "R",
+        "U",
+        "R'",
+        "U",
+        "R",
+        "U2",
+        "R'",
+        "U",
+        "R",
+        "U",
+        "R'",
+        "F'",
+        "R",
+        "U",
+        "R'",
+        "U'",
+        "R'",
+        "F",
+        "R2",
+        "U'",
+        "R'",
+        "U2",
+        "U",
+        "R",
+        "U'",
+        "R",
+        "U",
+        "R",
+        "U",
+        "R",
+        "U'",
+        "R'",
+        "U'",
+        "R2",
+        "U'",
+        "R",
+        "U'",
+        "R",
+        "U",
+        "R",
+        "U",
+        "R",
+        "U'",
+        "R'",
+        "U'",
+        "R2"
+      ],
+      "moves": [
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "L",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "D",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "D",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "L",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "L",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "L",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "L",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "L",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "L",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "L",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "L",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "B",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "F",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "U",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": -1
+        },
+        {
+          "kind": "cube_layer_turn",
+          "face": "R",
+          "layer_start": 0,
+          "layer_count": 1,
+          "amount": 2
+        }
+      ],
+      "move_count": 141,
+      "metric": "HTM",
+      "verified": true,
+      "optimality": "unproved",
+      "method": "beginner",
+      "stages": [
+        {
+          "id": "white-cross",
+          "title": "White cross",
+          "explanation": "Solve the four white edges on the bottom. Each side sticker must also match its side center; a white plus alone is not enough.",
+          "checkpoint": "Four white edge stickers face down, and all four side colors match their centers.",
+          "start": 0,
+          "end": 9,
+          "skipped": false,
+          "verified": true
+        },
+        {
+          "id": "white-corners",
+          "title": "White corners",
+          "explanation": "Find a corner containing white. Its other two colors identify the slot between the matching centers. Insert corners one at a time.",
+          "checkpoint": "The whole white face and the bottom row of every side face are solved.",
+          "start": 9,
+          "end": 33,
+          "skipped": false,
+          "verified": true
+        },
+        {
+          "id": "middle-edges",
+          "title": "Middle-layer edges",
+          "explanation": "Choose a top edge without yellow. Match its front sticker to a center, then insert left or right. Keep white down throughout.",
+          "checkpoint": "The bottom two rows of every side face are solved.",
+          "start": 33,
+          "end": 76,
+          "skipped": false,
+          "verified": true
+        },
+        {
+          "id": "yellow-cross",
+          "title": "Make the yellow cross",
+          "explanation": "Look only at the four yellow edge stickers on top. Use the cross builder to change a dot into an L, an L into a line, and a line into a cross. Ignore the corners for now.",
+          "checkpoint": "All four top edge stickers are yellow; the first two layers are restored.",
+          "start": 76,
+          "end": 88,
+          "skipped": false,
+          "verified": true
+        },
+        {
+          "id": "yellow-corner-orientation",
+          "title": "Orient yellow corners",
+          "explanation": "Use Sune and top setups.",
+          "checkpoint": "All yellow stickers face up; F2L is restored.",
+          "start": 88,
+          "end": 102,
+          "skipped": false,
+          "verified": true
+        },
+        {
+          "id": "yellow-corner-permutation",
+          "title": "Place yellow corners",
+          "explanation": "Use the J permutation you learned.",
+          "checkpoint": "All corners match their centers; F2L is restored.",
+          "start": 102,
+          "end": 117,
+          "skipped": false,
+          "verified": true
+        },
+        {
+          "id": "yellow-edge-finish",
+          "title": "Cycle the last edges",
+          "explanation": "Finish with your learned edge cycle.",
+          "checkpoint": "Every face is solved.",
+          "start": 117,
+          "end": 141,
+          "skipped": false,
+          "verified": true
+        }
+      ],
+      "chunks": [
+        {
+          "name": "Cross placement",
+          "explanation": "Place the white\u2013green edge with white down and its side color matching the center. Earlier cross edges are restored at the end of this placement.",
+          "start": 0,
+          "end": 1
+        },
+        {
+          "name": "Cross placement",
+          "explanation": "Place the white\u2013green edge with white down and its side color matching the center. Earlier cross edges are restored at the end of this placement.",
+          "start": 1,
+          "end": 2
+        },
+        {
+          "name": "Cross placement",
+          "explanation": "Place the white\u2013red edge with white down and its side color matching the center. Earlier cross edges are restored at the end of this placement.",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "name": "Cross placement",
+          "explanation": "Place the white\u2013red edge with white down and its side color matching the center. Earlier cross edges are restored at the end of this placement.",
+          "start": 3,
+          "end": 4
+        },
+        {
+          "name": "Cross placement",
+          "explanation": "Place the white\u2013blue edge with white down and its side color matching the center. Earlier cross edges are restored at the end of this placement.",
+          "start": 4,
+          "end": 5
+        },
+        {
+          "name": "Cross placement",
+          "explanation": "Place the white\u2013blue edge with white down and its side color matching the center. Earlier cross edges are restored at the end of this placement.",
+          "start": 5,
+          "end": 6
+        },
+        {
+          "name": "Cross placement",
+          "explanation": "Place the white\u2013blue edge with white down and its side color matching the center. Earlier cross edges are restored at the end of this placement.",
+          "start": 6,
+          "end": 7
+        },
+        {
+          "name": "Cross placement",
+          "explanation": "Place the white\u2013orange edge with white down and its side color matching the center. Earlier cross edges are restored at the end of this placement.",
+          "start": 7,
+          "end": 8
+        },
+        {
+          "name": "Cross placement",
+          "explanation": "Place the white\u2013orange edge with white down and its side color matching the center. Earlier cross edges are restored at the end of this placement.",
+          "start": 8,
+          "end": 9
+        },
+        {
+          "name": "Right corner insertion \u00b7 green working face",
+          "explanation": "Bring the white\u2013red\u2013green corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 9,
+          "end": 12
+        },
+        {
+          "name": "Right corner insertion \u00b7 red working face",
+          "explanation": "Bring the white\u2013red\u2013green corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 12,
+          "end": 15
+        },
+        {
+          "name": "Top-layer setup",
+          "explanation": "Bring the white\u2013blue\u2013red corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 15,
+          "end": 16
+        },
+        {
+          "name": "Right corner insertion \u00b7 blue working face",
+          "explanation": "Bring the white\u2013blue\u2013red corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 16,
+          "end": 19
+        },
+        {
+          "name": "Right corner insertion \u00b7 green working face",
+          "explanation": "Bring the white\u2013orange\u2013blue corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 19,
+          "end": 22
+        },
+        {
+          "name": "Top-layer setup",
+          "explanation": "Bring the white\u2013orange\u2013blue corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 22,
+          "end": 23
+        },
+        {
+          "name": "Right corner insertion \u00b7 orange working face",
+          "explanation": "Bring the white\u2013orange\u2013blue corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 23,
+          "end": 26
+        },
+        {
+          "name": "Right corner insertion \u00b7 green working face",
+          "explanation": "Bring the white\u2013green\u2013orange corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 26,
+          "end": 29
+        },
+        {
+          "name": "Top-layer setup",
+          "explanation": "Bring the white\u2013green\u2013orange corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 29,
+          "end": 30
+        },
+        {
+          "name": "Right corner insertion \u00b7 green working face",
+          "explanation": "Bring the white\u2013green\u2013orange corner above its home, then use the working face to insert it. The white cross and completed corners are preserved after each trigger.",
+          "start": 30,
+          "end": 33
+        },
+        {
+          "name": "Top-layer setup",
+          "explanation": "Place the red\u2013green edge into the middle layer. A wrong or flipped middle edge is first taken out with an insertion, then reinserted correctly. Complete the entire sequence to restore the white layer.",
+          "start": 33,
+          "end": 34
+        },
+        {
+          "name": "Middle edge \u00b7 insert right \u00b7 red working face",
+          "explanation": "Place the red\u2013green edge into the middle layer. A wrong or flipped middle edge is first taken out with an insertion, then reinserted correctly. Complete the entire sequence to restore the white layer.",
+          "start": 34,
+          "end": 42
+        },
+        {
+          "name": "Middle edge \u00b7 insert right \u00b7 orange working face",
+          "explanation": "Place the red\u2013blue edge into the middle layer. A wrong or flipped middle edge is first taken out with an insertion, then reinserted correctly. Complete the entire sequence to restore the white layer.",
+          "start": 42,
+          "end": 50
+        },
+        {
+          "name": "Middle edge \u00b7 insert left \u00b7 red working face",
+          "explanation": "Place the red\u2013blue edge into the middle layer. A wrong or flipped middle edge is first taken out with an insertion, then reinserted correctly. Complete the entire sequence to restore the white layer.",
+          "start": 50,
+          "end": 58
+        },
+        {
+          "name": "Top-layer setup",
+          "explanation": "Place the orange\u2013blue edge into the middle layer. A wrong or flipped middle edge is first taken out with an insertion, then reinserted correctly. Complete the entire sequence to restore the white layer.",
+          "start": 58,
+          "end": 59
+        },
+        {
+          "name": "Middle edge \u00b7 insert right \u00b7 orange working face",
+          "explanation": "Place the orange\u2013blue edge into the middle layer. A wrong or flipped middle edge is first taken out with an insertion, then reinserted correctly. Complete the entire sequence to restore the white layer.",
+          "start": 59,
+          "end": 67
+        },
+        {
+          "name": "Top-layer setup",
+          "explanation": "Place the orange\u2013green edge into the middle layer. A wrong or flipped middle edge is first taken out with an insertion, then reinserted correctly. Complete the entire sequence to restore the white layer.",
+          "start": 67,
+          "end": 68
+        },
+        {
+          "name": "Middle edge \u00b7 insert left \u00b7 orange working face",
+          "explanation": "Place the orange\u2013green edge into the middle layer. A wrong or flipped middle edge is first taken out with an insertion, then reinserted correctly. Complete the entire sequence to restore the white layer.",
+          "start": 68,
+          "end": 76
+        },
+        {
+          "name": "Yellow cross builder \u00b7 green working face",
+          "explanation": "This short sequence flips top edges while restoring the first two layers. Use the indicated working face for this case.",
+          "start": 76,
+          "end": 82
+        },
+        {
+          "name": "Yellow cross builder \u00b7 red working face",
+          "explanation": "This short sequence flips top edges while restoring the first two layers. Use the indicated working face for this case.",
+          "start": 82,
+          "end": 88
+        },
+        {
+          "name": "Sune \u00b7 orient corners",
+          "explanation": "Use the learned sequence and top setups; complete the action before checking the cube.",
+          "start": 88,
+          "end": 95
+        },
+        {
+          "name": "Sune \u00b7 orient corners",
+          "explanation": "Use the learned sequence and top setups; complete the action before checking the cube.",
+          "start": 95,
+          "end": 102
+        },
+        {
+          "name": "Top-layer setup",
+          "explanation": "Use the learned sequence and top setups; complete the action before checking the cube.",
+          "start": 102,
+          "end": 103
+        },
+        {
+          "name": "J perm \u00b7 place corners",
+          "explanation": "Use the learned sequence and top setups; complete the action before checking the cube.",
+          "start": 103,
+          "end": 116
+        },
+        {
+          "name": "Top-layer setup",
+          "explanation": "Use the learned sequence and top setups; complete the action before checking the cube.",
+          "start": 116,
+          "end": 117
+        },
+        {
+          "name": "Cycle the last edges",
+          "explanation": "Use the learned sequence and top setups; complete the action before checking the cube.",
+          "start": 117,
+          "end": 130
+        },
+        {
+          "name": "Cycle the last edges",
+          "explanation": "Use the learned sequence and top setups; complete the action before checking the cube.",
+          "start": 130,
+          "end": 141
+        }
+      ],
+      "post_reduction_method": null
+    },
+    "scramble": [
+      "R",
+      "U",
+      "F'",
+      "B2",
+      "R",
+      "D",
+      "U2"
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+.drills-page {max-width:760px;margin:0 auto;padding:8px 0 24px;}
+.drill-methods {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.drill-methods button,.drill-answers button {min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;}
+.drill-methods button[aria-pressed=true] {border-color:var(--green);color:var(--green);font-weight:600;}
+.drill-row {display:flex;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--border);}
+.drill-row>div {flex:1;min-width:0;}.drill-row h2,.drill-header h2 {font-size:1rem;margin:0 0 6px;line-height:1.4;}
+.drill-row span,.drill-header>span,.drill-setup>span {font-size:.8125rem;color:var(--text-dim);}
+.drill-header {display:flex;align-items:center;gap:8px;}.drill-header h2 {flex:1;}.drill-header>span {font-variant-numeric:tabular-nums;}
+.drill-prompt {font-size:.9375rem;margin:16px 0;}.drills-page .learning-cube-stage {height:240px;}
+.drills-page .learning-visual {border:0;background:transparent;padding:0;}
+.drill-answers {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;}
+.drill-answers button {padding:8px 2px;font-size:.875rem;}
+.drill-setup p,.drill-reference p {font-family:monospace;overflow-wrap:anywhere;line-height:1.8;margin:6px 0 14px;}
+.drills-page form {display:grid;gap:10px;}.drills-page input {width:100%;min-height:48px;font-size:1rem;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.drill-feedback {min-height:24px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.875rem;}.drill-feedback.success {color:var(--success);}
+.drill-actions {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 max(12px,env(safe-area-inset-bottom));}.drill-actions>.button {flex:1;}
+.drill-reference {padding:16px 0;border-top:1px solid var(--border);}
+@media (min-width:900px) {.drills-page .learning-cube-stage {height:320px;}}
+
+.drills-page input {scroll-margin-bottom:100px;}

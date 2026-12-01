@@ -31,6 +31,8 @@ import CameraInput from "./CameraInput";
 import Sheet from './Sheet';
 import ScrambleLibrary, { type TrainingProps } from './ScrambleLibrary';
 import { stateScramble } from '../lib/training';
+import type { LearningProgress } from '../lib/learning';
+import { knownTechniques, missingTechniques, techniqueTitle } from '../lib/solverTechniques';
 import { moveDescription } from "../lib/teaching";
 const FaceletCube = lazy(() => import("./FaceletCube"));
 const Cube = lazy(() => import("./Cube"));
@@ -43,7 +45,7 @@ const faceNames: Record<string, string> = {
   L: "Left · blue",
   B: "Back · orange",
 };
-export default function SolverPage({ size = 3, training, updateTraining, onClose, onSizeChange }: TrainingProps & { size?: CubeSize; onClose: () => void; onSizeChange: (size: CubeSize) => void }) {
+export default function SolverPage({ size = 3, training, updateTraining, onClose, onSizeChange, progress, onLearn, onDrill }: TrainingProps & { size?: CubeSize; progress: LearningProgress; onLearn: () => void; onDrill: (skill: string) => void; onClose: () => void; onSizeChange: (size: CubeSize) => void }) {
   const event = `${size}${size}${size}` as CubeEvent;
   const [stateSequence, setStateSequence] = useState<{ value: string; moves: string } | null>(null);
   const [generatingScramble, setGeneratingScramble] = useState(false);
@@ -51,14 +53,17 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
   const scrambleJob = useRef<string | null>(null);
   const methodKey = `cube-studio-solver-method-v1:${size}`;
   const savedMethod = readStored<SolverMethod | null>(methodKey, null);
-  const validMethods: SolverMethod[] = size === 3 ? ['beginner', 'unrestricted'] : size === 4 ? ['meyer', 'reduction_beginner', 'reduction'] : ['reduction_beginner', 'reduction'];
+  const validMethods: SolverMethod[] = size === 3 ? ['beginner', 'roux', 'unrestricted'] : size === 4 ? ['meyer', 'reduction_beginner', 'reduction'] : ['reduction_beginner', 'reduction'];
   const rememberedMethod = savedMethod && validMethods.includes(savedMethod) ? savedMethod : null;
   const [flow, setFlow] = useState<'style' | 'input' | 'solution'>(rememberedMethod ? 'input' : 'style');
   const [sheet, setSheet] = useState<'style' | 'info' | 'tools' | null>(null);
   useEffect(() => { window.scrollTo({top:0,behavior:'instant'}); }, [flow]);
   const [method, setMethod] = useState<SolverMethod>(rememberedMethod ?? (size === 3 ? "beginner" : size === 4 ? "meyer" : "reduction_beginner"));
   const [viewedStage, setViewedStage] = useState<number | null>(null);
-  const guided = method === "beginner" || method === "reduction_beginner" || method === "meyer";
+  const guided = method === "roux" || method === "beginner" || method === "reduction_beginner" || method === "meyer";
+  const [sync, setSync] = useState(() => readStored('cube-studio-solver-sync-v1', false));
+  const canSync = guided && size === 3;
+  const missing = sync && canSync ? missingTechniques(method, progress) : [];
   const area = size * size;
   const stickerCount = area * 6;
   const solvedValue = solvedFacelets(size);
@@ -83,7 +88,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
   const moves = useMemo(() => selected?.notation ?? [], [selected]);
   const running = !!job && !terminal(job),
     locked = busy || running || generatingScramble;
-  const methodLabel = method === 'meyer' ? 'Meyer' : method === 'beginner' ? 'Beginner · layer by layer' : method === 'reduction_beginner' ? 'Reduction · beginner finish' : 'Automatic';
+  const methodLabel = method === 'roux' ? 'Roux' : method === 'meyer' ? 'Meyer' : method === 'beginner' ? 'Beginner · layer by layer' : method === 'reduction_beginner' ? 'Reduction · beginner finish' : 'Automatic';
   const flowRef = useRef(flow);
   flowRef.current = flow;
   const lockedRef = useRef(locked);
@@ -134,7 +139,13 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
       <Play size={23}/><span><strong>Automatic</strong><small>Follow a move sequence</small></span><span className="solver-radio" aria-hidden="true"/>
     </button>
     {guided && size === 4 && <div className="solver-method-choice" role="group" aria-label="Guided method">{(['meyer', 'reduction_beginner'] as const).map(value => <button key={value} aria-pressed={method === value} disabled={locked} onClick={() => changeMethod(value)}>{value === 'meyer' ? 'Meyer' : 'Reduction'}</button>)}</div>}
-    {guided && <p className="solver-method-name">{methodLabel}</p>}
+    {guided && size === 3 && <div className="solver-method-choice" role="group" aria-label="Guided method">{(['beginner','roux'] as const).map(value => <button key={value} aria-pressed={method === value} disabled={locked} onClick={() => changeMethod(value)}>{value === 'roux' ? 'Roux' : 'Beginner'}</button>)}</div>}
+    {canSync && <div className="solver-techniques"><label className="check-setting"><input type="checkbox" checked={sync} disabled={locked} onChange={e => { setSync(e.target.checked); writeStored('cube-studio-solver-sync-v1', e.target.checked); }}/> Sync with learned techniques</label>
+      {sync && <><p className="small-muted">Uses passed skills from Learn; compares turn counts within those techniques.</p>
+        {missing.length ? <><p role="status">{missing.length} required skills still to pass. Next: {techniqueTitle(missing[0])}.</p><button className="text-button" onClick={onLearn}>Open Learn</button></> : <p className="small-muted">{method === 'roux' ? knownTechniques(progress).includes('two-lines') ? knownTechniques(progress).includes('loading-spot') ? 'Loading spot and two-line routes available.' : 'Two-line blockbuilding.' : 'Loading spot pairing.' : 'Sune, J perm and your learned edge cycle.'}</p>}
+      </>}
+    </div>}
+    {guided && size !== 3 && <p className="solver-method-name">{methodLabel}</p>}
   </div>;
   function choose(solution: Solution, state = input) {
     verifySolution(state, solution, size);
@@ -318,6 +329,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
   }
   async function start(forceOffline = false) {
     setError("");
+    if (missing.length) {setSheet('style');return;}
     try {
       validateFacelets(value, size);
       faceletsToCubies(value, size);
@@ -347,7 +359,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
       return;
     }
     try {
-      const next = await createJob(value, size, method);
+      const next = await createJob(value, size, method, sync && canSync ? knownTechniques(progress) : undefined);
       if (generation.current !== ticket) {
         void cancelJob(next.id).catch(() => {});
         return;
@@ -564,10 +576,11 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
         </div>}
         <div className="solver-input-footer">
           <div className="solver-style-summary"><span><strong>{guided ? 'Guided' : 'Automatic'}</strong>{guided && <small>{methodLabel}</small>}</span><button className="text-button" disabled={locked} onClick={() => setSheet('style')}>Change</button></div>
-          <button className="button solver-start" disabled={locked || (representation === 'camera' && !cameraReady)} onClick={() => void start()}>{locked ? 'Preparing…' : guided ? 'Start guided solve' : 'Start solution'}</button>
+          <button className="button solver-start" disabled={locked || missing.length > 0 || (representation === 'camera' && !cameraReady)} onClick={() => void start()}>{locked ? 'Preparing…' : guided ? 'Start guided solve' : 'Start solution'}</button>
         </div>
 
       </section>
+      {flow === 'input' && !!missing.length && <div role="status" className="solver-techniques"><p>Pass the required skills before starting a synced solve.</p><button className="text-button" onClick={() => setSheet('style')}>Review techniques</button></div>}
       {flow === 'solution' && <section className="trainer-card">
         {locked && <div className="solver-job-actions"><button className="text-button" onClick={() => void cancel()}>Cancel search</button></div>}
         {(locked || (!selected && status !== "Ready")) && (
@@ -706,6 +719,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
           onInspect={() => setPlaying(false)}
           onJump={jump} onStage={index => { jump(selected.stages![index].start); setViewedStage(index); }} />}
         </div>
+        {selected?.method === 'roux' && <div className="solver-drill-actions"><button className="text-button" onClick={() => onDrill('second-block')}>Drill second block</button><button className="text-button" onClick={() => onDrill('cmll-recognition')}>Drill CMLL recognition</button></div>}
         {!selected?.stages && <div className="notation">
           {moves.map((m, i) => (
             <button
@@ -737,7 +751,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
         </> : <div className="solver-info-copy">
           <h3>{guided ? 'Guided solving' : 'Automatic solving'}</h3>
           <p>{guided ? 'The solution follows a teaching method. Play advances the cube and pauses at checkpoints so you can match your physical cube before continuing. Guided solving needs an internet connection.' : size === 3 ? 'The solver searches for a short solution. Verified means the moves solve your cube; Optimal means the search has proved there is no shorter solution in the half-turn metric.' : 'The solver reduces the centers and edge groups, then solves the cube. The result is verified, but shortest length is not guaranteed.'}</p>
-          {guided && <><h3>{methodLabel}</h3><p>{method === 'meyer' ? 'Solve opposite centers, build and preserve the left block, then finish centers and edge groups before the beginner 3×3 finish.' : method === 'reduction_beginner' ? 'Group the centers and edges, then finish using the beginner 3×3 method.' : 'Build the white cross, finish the first two layers, then solve the last layer.'}</p></>}
+          {guided && <><h3>{methodLabel}</h3><p>{method === 'roux' ? 'Build two side blocks, solve corners with two-look CMLL, then finish the last six edges with U and middle-slice turns.' : method === 'meyer' ? 'Solve opposite centers, build and preserve the left block, then finish centers and edge groups before the beginner 3×3 finish.' : method === 'reduction_beginner' ? 'Group the centers and edges, then finish using the beginner 3×3 method.' : 'Build the white cross, finish the first two layers, then solve the last layer.'}</p></>}
           {mode && <p>Execution: {mode.toLowerCase()}.</p>}
           <h3>Controls</h3><p>Play or pause the animation, step backward or forward one move, or restart playback. Drag the cube to orbit and pinch to zoom. Reset view restores yellow up and red front.</p>
           <h3>Entering a cube</h3><p>Scan all six faces with live video or upload a video. Input options also includes sticker editors, text input, and saved scrambles. Changing solve style keeps your scanned cube.</p>

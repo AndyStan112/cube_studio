@@ -37,9 +37,9 @@ async def capabilities():
         "schema_version": 1,
         "puzzles": [{"type": "cube", "size": size} for size in (3, 4, 5)],
         "metrics": ["HTM", "OBTM"],
-        "methods": ["unrestricted", "beginner", "reduction", "reduction_beginner", "meyer"],
+        "methods": ["unrestricted", "beginner", "roux", "reduction", "reduction_beginner", "meyer"],
         "teaching_methods": {
-            "3": {"methods": ["beginner"], "offline": False},
+            "3": {"methods": ["beginner", "roux"], "technique_sync": True, "offline": False},
             "4": {"methods": ["meyer", "reduction"], "post_reduction_methods": ["beginner"]},
             "5": {"methods": ["reduction"], "post_reduction_methods": ["beginner"]},
         },

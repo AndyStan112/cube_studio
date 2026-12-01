@@ -30,7 +30,7 @@ export function moveDescription(move: string) {
 }
 
 export function verifyLesson(solution: Solution) {
-  const guided = ['beginner', 'reduction_beginner', 'meyer'].includes(solution.method ?? '');
+  const guided = ['beginner', 'roux', 'reduction_beginner', 'meyer'].includes(solution.method ?? '');
   if (!solution.stages) {
     if (guided) throw Error('Missing teaching stages');
     return;
@@ -51,7 +51,10 @@ export function verifyLesson(solution: Solution) {
     throw Error('Unverified lesson checkpoint');
   const beginnerIds = 'white-cross,white-corners,middle-edges,yellow-cross,yellow-edge-positions,yellow-corner-positions,yellow-corner-twists';
   const prefix = solution.method === 'meyer' ? 'meyer-opposite-centers,meyer-left-block,meyer-remaining-centers,meyer-remaining-wings,' : solution.method === 'reduction_beginner' ? 'reduction-white-center,reduction-opposite-center,reduction-remaining-centers,reduction-edge-pairing,' : '';
-  if (solution.stages.map(s => s.id).join(',') !== prefix + beginnerIds) throw Error('Unexpected method stages');
+  const ids = solution.stages.map(s => s.id).join(',');
+  const rouxIds = 'roux-first-block,roux-second-block,roux-corner-orientation,roux-corner-permutation,roux-last-six-edges';
+  const syncedBeginner = 'white-cross,white-corners,middle-edges,yellow-cross,yellow-corner-orientation,yellow-corner-permutation,yellow-edge-finish';
+  if (ids !== (solution.method === 'roux' ? rouxIds : prefix + beginnerIds) && !(solution.method === 'beginner' && ids === syncedBeginner)) throw Error('Unexpected method stages');
   if (solution.stages.some(s => !s.title || !s.explanation || !s.checkpoint) || solution.chunks!.some(c => !c.name || !c.explanation || c.start === c.end || !solution.stages!.some(s => c.start >= s.start && c.end <= s.end)))
     throw Error('Invalid teaching action');
 }
