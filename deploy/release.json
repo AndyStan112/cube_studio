@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "source": "fad516f54bead45442380cb306ffa271155461b1",
+  "source": "3f96fe541ef85d93107fad01ab0654feb4827560",
   "images": {
-    "frontend": "ghcr.io/andystan112/cube_studio-frontend@sha256:0570bb2deff52d97e5bac1aba4b26f37dbaeb0d9b5735ed86a4676bfe0c74c42",
-    "backend": "ghcr.io/andystan112/cube_studio-backend@sha256:230e3c7d288c1393bad51df1f881506adf7e85471d11a3be2f86ef6de643c0ec",
-    "solver": "ghcr.io/andystan112/cube_studio-solver@sha256:a09c81fe08aa035b37efac6bc2ab052dd6046f94a1a3286884a45e72b6592f69"
+    "frontend": "ghcr.io/andystan112/cube_studio-frontend@sha256:1d30c3d1d57b1619e1b765b023ef1c90629b9df3af068f924d4d3a8c120273ca",
+    "backend": "ghcr.io/andystan112/cube_studio-backend@sha256:f6bce4ccd725724f320589ca8c5a9f27560aef78d10762c31cd1e3188633a3bb",
+    "solver": "ghcr.io/andystan112/cube_studio-solver@sha256:b912dfa76779ac884cef1b48eadbd6b238a7d16241b2e0216039f770e39dad53"
   },
   "tables": {
     "key": "7c03e4af4672abbdc901f4dcc506a2cb824235eadc4380b3952156f17e570f15",
