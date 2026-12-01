@@ -4,6 +4,7 @@ import { moveDescription } from '../lib/teaching';
 import type { Solution } from '../lib/solver';
 import Sheet from './Sheet';
 function turnLabel(move: string) {
+  if (/^[MES]/.test(move)) return moveDescription(move).slice(move.length + 2);
   const face = {U:'Top',D:'Bottom',R:'Right',L:'Left',F:'Front',B:'Back',x:'Whole cube · right axis',y:'Whole cube · up axis',z:'Whole cube · front axis'}[move.replace(/^[2-5]/,'')[0] as 'R'];
   const layers = /^[2-5]/.test(move) ? move.includes('w') ? ` · outer ${move[0]} layers` : ` · inner layer ${move[0]}` : move.includes('w') ? ' · outer two layers' : '';
   return `${face ?? move}${layers} · ${move.endsWith('2') ? 'half turn' : move.endsWith("'") ? 'counterclockwise' : 'clockwise'}`;

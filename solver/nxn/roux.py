@@ -159,7 +159,7 @@ def plan_roux(value, known=None):
     while parents[state] is not None:
         state, move = parents[state]
         path.append(move)
-    lesson.stage('roux-last-six-edges', 'Last six edges', 'Use only U and the middle slice to finish edges and align centers.', 'All six faces, including centers, are solved.', lambda:lesson.add('LSE · U and middle slice',path,'2L is the middle slice (M), viewed from the left. Keep both side blocks intact.'), lambda:lesson.value==HOME)
+    lesson.stage('roux-last-six-edges', 'Last six edges', 'Use only U and the middle slice to finish edges and align centers.', 'All six faces, including centers, are solved.', lambda:lesson.add('LSE · U and middle slice',path,'M turns the middle slice as seen from the left. Keep both side blocks intact.'), lambda:lesson.value==HOME)
     result = lesson.result('roux')
     result['known_techniques'] = known
     return result

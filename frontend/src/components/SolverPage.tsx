@@ -34,6 +34,7 @@ import { stateScramble } from '../lib/training';
 import type { LearningProgress } from '../lib/learning';
 import { knownTechniques, missingTechniques, techniqueTitle } from '../lib/solverTechniques';
 import { moveDescription } from "../lib/teaching";
+import { readableMove } from "../lib/notation";
 const FaceletCube = lazy(() => import("./FaceletCube"));
 const Cube = lazy(() => import("./Cube"));
 
@@ -158,7 +159,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
     setStateSequence({ value: state, moves: sequence.join(' ') });
     goTo('solution');
     setStageIndex(0);
-    setSelected(solution);
+    setSelected({ ...solution, notation: solution.notation.map(move => readableMove(move, size)) });
     setInput(state);
     setStep(0);
     setPlaying(false);

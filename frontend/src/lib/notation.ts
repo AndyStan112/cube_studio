@@ -1,4 +1,26 @@
+import type { CubeSize } from './cube';
+import { moveDescription } from './teaching';
+
+const middleSlices: Record<string, [string, boolean]> = {
+  L: ['M', false], R: ['M', true],
+  D: ['E', false], U: ['E', true],
+  F: ['S', false], B: ['S', true],
+};
+
+export function readableMove(move: string, size: CubeSize = 3) {
+  const match = /^(\d+)([RLUDFB])(2|')?$/.exec(move);
+  if (!match || size % 2 === 0 || Number(match[1]) !== (size + 1) / 2) return move;
+  const [slice, reverse] = middleSlices[match[2]];
+  const suffix = match[3] ?? '';
+  return slice + (reverse && suffix !== '2' ? (suffix ? '' : "'") : suffix);
+}
+
+export function readableMoves(sequence: string, size: CubeSize = 3) {
+  return sequence.trim().split(/\s+/).filter(Boolean).map(move => readableMove(move, size));
+}
+
 export function describeMove(move: string) {
+  if (/^[MES](2|')?$/.test(move)) return moveDescription(move);
   const rotation = /^([xyz])(2|')?$/.exec(move);
   if (rotation) {
     const face = { x: "right", y: "upper", z: "front" }[rotation[1] as "x" | "y" | "z"];

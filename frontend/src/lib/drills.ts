@@ -1,3 +1,4 @@
+import { readableMoves } from './notation';
 import catalog from './algorithmCatalog.json';
 import { skills, trees, type MethodId } from './curriculum';
 import { inverse, applyMove } from './cube';
@@ -16,7 +17,7 @@ export function drillCases(drill: Drill): DrillCase[] {
     const orientation: DrillCase[] = catalog.algorithms.filter(a => a.memberships.some(m => m.set_id === 'cmll')).map(a => {
       const family = a.memberships.find(m => m.set_id === 'cmll')!.section_ids[0];
       const label = catalog.sets.find(s => s.id === 'cmll')!.sections.find(s => s.id === family)!.name;
-      return { id:a.id,solution:a.variations[0].moves.split(/\s+/),goal:'top-corners',prompt:'Which corner-orientation family?',answer:label,options:recognitionLabels,skill:'sune' };
+      return { id:a.id,solution:readableMoves(a.variations[0].moves),goal:'top-corners',prompt:'Which corner-orientation family?',answer:label,options:recognitionLabels,skill:'sune' };
     });
     const j = skills['j-perm'].cases[0].solution;
     const permutation: DrillCase[] = [j,[...j,'U',...j],[...j,'U2',...j],['U']].map((solution,i)=>{

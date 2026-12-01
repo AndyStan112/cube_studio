@@ -1,3 +1,4 @@
+import { readableMoves } from './notation';
 import catalogData from './algorithmCatalog.json';
 import type { AlgorithmCatalog } from './api';
 import type { SkillNode, TreeNode, LessonSlide } from './curriculum';
@@ -90,11 +91,12 @@ export const advancedSkills: SkillNode[] = [
 // updates the demonstration, setup, drill and test together.
 function caseLesson(id: string, title: string, set: string, section: string, goal: Goal) {
   const algorithms = catalog.algorithms.filter(a => a.memberships.some(m => m.set_id===set && m.section_ids.includes(section)));
+  const notation = (sequence: string) => readableMoves(sequence).join(' ');
   return node(id,title,`${algorithms.length} recognition cases with visual setups.`,[
-    page('Recognize before executing',set==='f2l' ? 'Identify the corner’s white sticker and whether the edge is connected, separated or trapped in a slot. These cases solve the front-right slot; learn the piece relationship before mirroring to another slot.' : set==='cmll' ? 'First classify the U-color corner pattern. Then compare side-sticker pairs to distinguish cases within the family. Ignore top edges: CMLL only needs to preserve the two lower side blocks.' : 'Match the top pattern, then check side stickers from two adjacent sides. Turn U to match the displayed holding angle. Learn one case at a time and revisit it mixed with cases you already know.', algorithms[0].variations[0].moves),
-    ...algorithms.map(a => page(a.name,a.description,a.variations[0].moves)),
-    page('Mix recognition cases','After clean isolated repetitions, alternate cases without reading the name. Include setup recognition and final alignment in your timing. A pass here checks these cases; revisit the family in full solves.',algorithms.at(-1)!.variations[0].moves),
-  ],algorithms.map(a=>exercise(`Solve ${a.name}.`,a.variations[0].moves,goal)), 'Set up the inverse case on your cube. Name its distinguishing stickers, execute once, and check the preserved pieces.');
+    page('Recognize before executing',set==='f2l' ? 'Identify the corner’s white sticker and whether the edge is connected, separated or trapped in a slot. These cases solve the front-right slot; learn the piece relationship before mirroring to another slot.' : set==='cmll' ? 'First classify the U-color corner pattern. Then compare side-sticker pairs to distinguish cases within the family. Ignore top edges: CMLL only needs to preserve the two lower side blocks.' : 'Match the top pattern, then check side stickers from two adjacent sides. Turn U to match the displayed holding angle. Learn one case at a time and revisit it mixed with cases you already know.', notation(algorithms[0].variations[0].moves)),
+    ...algorithms.map(a => page(a.name,a.description,notation(a.variations[0].moves))),
+    page('Mix recognition cases','After clean isolated repetitions, alternate cases without reading the name. Include setup recognition and final alignment in your timing. A pass here checks these cases; revisit the family in full solves.',notation(algorithms.at(-1)!.variations[0].moves)),
+  ],algorithms.map(a=>exercise(`Solve ${a.name}.`,notation(a.variations[0].moves),goal)), 'Set up the inverse case on your cube. Name its distinguishing stickers, execute once, and check the preserved pieces.');
 }
 export const familyIds: Record<string,string[]> = {};
 for (const [set,goal] of [['f2l','f2l'],['oll','top-oriented'],['pll','solved'],['cmll','top-corners'],['oh-oll','top-oriented'],['oh-pll','solved']] as const) {

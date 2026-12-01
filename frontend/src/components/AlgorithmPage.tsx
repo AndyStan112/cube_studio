@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { type Algorithm, type AlgorithmCatalog } from "../lib/api";
 import type { CubeSize } from "../lib/cube";
-import { describeMove } from "../lib/notation";
+import { describeMove, readableMoves } from "../lib/notation";
 import { belongsTo, algorithmFocus } from "../lib/catalog";
 import Sheet from './Sheet';
 import './AlgorithmPage.css';
@@ -50,7 +50,7 @@ export default function AlgorithmPage({ algorithms, sets, puzzleSize: selectedPu
   const variation =
     algorithm?.variations.find((item) => item.id === selectedVariation) ??
     algorithm?.variations[0];
-  const moves = useMemo(() => variation?.moves.trim().split(/\s+/).filter(Boolean) || [], [variation]);
+  const moves = useMemo(() => readableMoves(variation?.moves ?? "", selectedPuzzle), [variation, selectedPuzzle]);
   const memberships = sets.filter((item) =>
     algorithm?.memberships.some((membership) => membership.set_id === item.id),
   );
