@@ -1,0 +1,11 @@
+.settings-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  overflow-wrap: anywhere;
+}
+
+.settings-section-title svg {
+  flex-shrink: 0;
+  color: var(--green);
+}

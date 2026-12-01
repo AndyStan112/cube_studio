@@ -14,7 +14,7 @@ import {
   Timer,
   Trash2,
 } from "lucide-react";
-import { readStored, localSolve, queueSolveEdit, clearSolveEdit, writeStored, solvesKey } from "../lib/offline";
+import { localSolve, queueSolveEdit, clearSolveEdit, writeStored, solvesKey } from "../lib/offline";
 import {
   api,
   ApiError,
@@ -31,6 +31,7 @@ import type { TrainingProps } from './ScrambleLibrary';
 import ScrambleBookmark from './ScrambleBookmark';
 import TimerSavedScrambles from './TimerSavedScrambles';
 import TimerTutorial, { timerTutorialKey } from './TimerTutorial';
+import { useTutorial } from './Tutorial';
 import './TimerPage.css';
 import Sheet from './Sheet';
 import { createSession, inspectionPenalty } from '../lib/training';
@@ -74,12 +75,10 @@ export default function TimerPage({
   useEffect(() => { if (!xpEarned) return; const timer = setTimeout(() => setXpEarned(0), 3000); return () => clearTimeout(timer); }, [xpEarned]);
   const [sheet, setSheet] = useState<'session' | 'preview' | 'library' | 'solve' | null>(null);
   const [selectedSolveId, setSelectedSolveId] = useState<string | null>(null);
-  const [tutorialOpen, setTutorialOpen] = useState(false);
-  const [tutorialWasSeen] = useState(() => readStored(timerTutorialKey, false));
-  const tutorialSeen = useRef(tutorialWasSeen);
-  useEffect(() => { if (active && !tutorialSeen.current) setTutorialOpen(true); if (!active) { setTutorialOpen(false); setSheet(null); } }, [active]);
-  const closeTutorial = () => { tutorialSeen.current = true; writeStored(timerTutorialKey, true); setTutorialOpen(false); };
   const [inspecting, setInspecting] = useState(false);
+  const tutorial = useTutorial(timerTutorialKey, active, !running && !inspecting && pending === null);
+  const tutorialOpen = tutorial.open;
+  useEffect(() => { if (!active) setSheet(null); }, [active]);
   const [inspectionElapsed, setInspectionElapsed] = useState(0);
   const [inspectionMs, setInspectionMs] = useState<number | undefined>();
   const inspectionStart = useRef(0);
@@ -243,8 +242,8 @@ export default function TimerPage({
       <div className="timer-toolbar"><div>
         <button className="icon-button" aria-label="Session settings" title={`Sessions · ${session?.name || 'Session'}`} disabled={locked} onClick={() => setSheet('session')}><PanelsTopLeft size={22}/></button>
         <button className="icon-button" aria-label={`Saved scrambles (${savedCount})`} title="Saved scrambles" disabled={locked} onClick={() => setSheet('library')}><Library size={22}/></button>
-      </div><button className="icon-button" aria-label="Timer tutorial" title="Timer tutorial" disabled={running || inspecting} onClick={() => setTutorialOpen(true)}><Info size={22}/></button></div>
-      {tutorialOpen && active && <TimerTutorial size={puzzle.size} inspection={training.settings.inspection} onClose={closeTutorial}/>}
+      </div><button className="icon-button" aria-label="Timer tutorial" title="Timer tutorial" disabled={running || inspecting} onClick={tutorial.show}><Info size={22}/></button></div>
+      {tutorialOpen && active && <TimerTutorial size={puzzle.size} inspection={training.settings.inspection} onClose={tutorial.close}/>}
       {sheet && <Sheet title={sheet === 'session' ? 'Session settings' : sheet === 'library' ? 'Saved scrambles' : sheet === 'solve' ? 'Solve details' : 'Scramble preview'} onClose={() => setSheet(null)}>
         {sheet === 'session' ? <>
       <section className="session-controls">

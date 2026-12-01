@@ -6,9 +6,10 @@ from typing import Literal
 
 from bson import ObjectId
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from pymongo import AsyncMongoClient
-from .domain import ALGORITHM_SETS, ALGORITHMS, scramble
+from .domain import ALGORITHM_SETS, ALGORITHMS, CATALOG_BYTES, CATALOG_HASH, scramble
 from .auth import current_user, router as auth_router
 from .solver.router import router as solver_router, manager as solver_manager
 from .diagnostics import router as diagnostics_router, initialize as initialize_diagnostics, retention_loop
@@ -70,6 +71,13 @@ async def algorithm_catalog():
         {**item, "set_ids": [membership["set_id"] for membership in item["memberships"]]}
         for item in ALGORITHMS
     ]}
+
+@app.get('/api/algorithm-catalog/snapshot')
+async def algorithm_catalog_snapshot():
+    return Response(CATALOG_BYTES, media_type="application/json", headers={
+        "X-Catalog-Hash": CATALOG_HASH,
+        "Cache-Control": "no-store",
+    })
 
 @app.get('/api/algorithms')
 async def algorithms():

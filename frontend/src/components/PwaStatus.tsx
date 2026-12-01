@@ -9,11 +9,6 @@ interface InstallPrompt extends Event {
 const updateListeners = new Set<() => void>();
 let updateWaiting = false;
 if ("serviceWorker" in navigator && window.isSecureContext) {
-  // The catalog may have loaded before the first worker took control.
-  // Warm its public cache when the worker starts controlling this document.
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    void fetch("/api/algorithm-catalog").catch(() => {});
-  });
   registerSW({
     immediate: true,
     onNeedRefresh() {

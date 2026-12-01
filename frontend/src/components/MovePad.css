@@ -1,0 +1,2 @@
+.move-pad {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;}
+.move-pad button {min-height:44px;padding:8px 0;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-family:ui-monospace,monospace;}

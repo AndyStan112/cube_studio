@@ -1,5 +1,7 @@
+import PageTutorial, { tutorialKey } from './PageTutorials';
+import { useTutorial } from './Tutorial';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, RotateCcw, BookOpen, Check } from 'lucide-react';
+import { ArrowLeft, RotateCcw, BookOpen, Check, Info } from 'lucide-react';
 import { drillsFor, drillCases, evaluateDrill, prepareDrillCase, drillShuffle, setupMoves, type Drill, type DrillCase } from '../lib/drills';
 import { trees, type MethodId } from '../lib/curriculum';
 import { caseState } from '../lib/learningGoals';
@@ -15,6 +17,7 @@ type Props = { progress: LearningProgress; award: (a: LearningAction) => number;
 export default function DrillsPage({progress,award,initialDrill,onLearn,active}: Props) {
   const [method,setMethod] = useState<MethodId>(() => {const saved=readStored<string>('cube-studio-learning-path-v1','beginner');return initialDrill ? 'roux' : saved in trees ? saved as MethodId : 'beginner';});
   const [drill,setDrill] = useState<Drill | null>(null);
+  const tutorial = useTutorial(tutorialKey('drills'), active && !drill, !initialDrill);
   const [challenge,setChallenge] = useState<DrillCase | null>(null);
   const initialState = useMemo(() => challenge ? caseState(challenge.solution) : undefined, [challenge]);
   const target = useMemo(() => challenge?.target ? [challenge.target] : undefined, [challenge]);
@@ -78,7 +81,8 @@ export default function DrillsPage({progress,award,initialDrill,onLearn,active}:
       {revealed && <div className="drill-reference"><strong>{drill.recognition ? challenge.answer : 'Reference solution'}</strong><p>{challenge.solution.join(' ')}</p><button className="text-button" onClick={()=>setPlay(true)}>Play solution</button></div>}
       <div className="drill-actions">{done ? <><button className="icon-button" aria-label="Repeat this case" onClick={()=>next(drill,challenge)}><RotateCcw size={20}/></button><button className="button" onClick={()=>next(drill)}>Next case</button></> : <><button className="text-button" onClick={()=>{setRevealed(true);setFeedback('Reference shown · this attempt earns no XP.');}}>Show reference</button><button className="text-button" onClick={()=>next(drill)}>Skip case</button></>}</div>
     </> : <>
-      <div className="drill-methods" role="group" aria-label="Drill method">{(Object.keys(trees) as MethodId[]).map(id=><button key={id} aria-pressed={method===id} onClick={()=>setMethod(id)}>{trees[id].title}</button>)}</div>
+      {tutorial.open && <PageTutorial page="drills" onClose={tutorial.close}/>}
+      <div className="drill-list-toolbar"><div className="drill-methods" role="group" aria-label="Drill method">{(Object.keys(trees) as MethodId[]).map(id=><button key={id} aria-pressed={method===id} onClick={()=>setMethod(id)}>{trees[id].title}</button>)}</div><button className="icon-button" aria-label="Drills tutorial" onClick={tutorial.show}><Info size={21}/></button></div>
       <div className="drill-list">{drillsFor(method).map(d => <div className="drill-row" key={d.id}><div><h2>{d.title}</h2><span>{d.recognition ? 'Orientation + permutation' : d.id==='second-block' ? 'Pairing · preserve both blocks' : `${drillCases(d).length} cases`} · {d.recognition ? '+5–20 XP' : `+${drillReward(progress.skills[d.skill]?.drills ?? 0)} XP`}{progress.skills[d.skill]?.passed ? ' · Learned' : ''}{progress.ledger.some(e=>e.drillId===d.id) ? ` · ${progress.ledger.filter(e=>e.drillId===d.id).length} reps` : ''}</span></div><button className="button" onClick={()=>{setCount(0);setXp(0);next(d);}}>Start</button></div>)}</div>
       <button className="text-button" onClick={onLearn}><BookOpen size={18}/> Learn techniques</button>
       {!drillsFor(method).length && <p>No drills available for this method yet.</p>}

@@ -4,12 +4,13 @@ import { ArrowLeft, Box, Layers3, Timer, X, ChartNoAxesCombined, Settings, Gradu
 import {
   api,
   ApiError,
-  type AlgorithmCatalog,
   type Scramble,
   type Solve,
   type User,
 } from "./lib/api";
-import { cachedCatalog, refreshCatalog, flushSolveEdits, localScramble, readStored, writeStored, solvesKey } from "./lib/offline";
+import { flushSolveEdits, localScramble, readStored, writeStored, solvesKey } from "./lib/offline";
+import { activeCatalog } from "./lib/catalogSnapshot";
+import CatalogStatus from "./components/CatalogStatus";
 import { cubeEvents, puzzles, type CubeEvent } from "./lib/puzzles";
 import BigCubePractice from "./components/BigCubePractice";
 import TimerPage from "./components/TimerPage";
@@ -56,10 +57,6 @@ export default function App() {
   }, []);
   const [solves, setSolves] = useState<Solve[]>([]),
     [scramble, setScramble] = useState<Scramble | null>(null),
-    [catalog, setCatalog] = useState<AlgorithmCatalog>(() => cachedCatalog() ?? ({
-      sets: [],
-      algorithms: [],
-    })),
     [loading, setLoading] = useState(false);
   const { progress, award } = useLearning(user?.id);
   const [training, setTraining] = useState<TrainingData>(() => readTraining());
@@ -92,13 +89,7 @@ export default function App() {
     void loadScramble();
     return () => { scrambleTicket.current++; };
   }, [loadScramble]);
-  useEffect(() => {
-    const refresh = () => void refreshCatalog().then(setCatalog).catch(notify);
-    refresh();
-    window.addEventListener("online", refresh);
-    authProvider.getUser().then(setUser).catch(() => {});
-    return () => window.removeEventListener("online", refresh);
-  }, [notify]);
+  useEffect(() => { void authProvider.getUser().then(setUser).catch(() => {}); }, []);
   useEffect(() => {
     let active = true;
     setSolves(readStored<Solve[]>(solvesKey(user?.id), []));
@@ -203,6 +194,7 @@ export default function App() {
         </header>
         <main>
           <PwaStatus />
+          <CatalogStatus active={page === "algorithms"} locked={timerLocked}/>
           {error && (
             <div role="alert" className="error-banner">
               {error}
@@ -244,7 +236,7 @@ export default function App() {
             </>
           ) : page === "learn" ? <LearningPage key={user?.id ?? "guest"} {...{progress,award}} /> : page === "settings" ? <SettingsPage {...{ training, updateTraining, user, notify }} onSignIn={() => setAuthOpen(true)} onSignOut={signOut} />
             : page === "stats" ? <StatsPage {...{ solves, training, updateTraining }} onTimer={() => setPage('timer')} /> : page === "algorithms" ? (
-            <AlgorithmPage {...catalog} puzzleSize={puzzles[event].size} />
+            <AlgorithmPage {...activeCatalog} puzzleSize={puzzles[event].size} />
           ) : null}
         </main>
       </div>

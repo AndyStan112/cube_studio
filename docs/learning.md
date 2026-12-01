@@ -62,9 +62,11 @@ orientation.
 
 ## Algorithm catalog and advanced lessons
 
-`backend/app/algorithm_catalog.json` is the canonical library. Case-family lessons
-in `frontend/src/lib/advancedCurriculum.ts` use the synchronized `frontend/src/lib/algorithmCatalog.json` snapshot, so the
-viewer, inverse setup, drill and checked test stay consistent. The catalog has
+`backend/app/algorithm_catalog.json` is the canonical library. Algorithms, Learn
+and Drills use the same snapshot. The app starts with the bundled copy or a newer
+snapshot already accepted on this device. When Algorithms finds a higher revision,
+it verifies the download against the API's SHA-256 hash and offers to save it and
+reload. Declining keeps the current snapshot. The catalog has
 41 standard F2L, 57 OLL, 21 PLL, 42 CMLL, 57 OH OLL and 21 OH PLL cases, alongside
 two-look subsets, six LSE tools and the existing big-cube parity examples.
 Memberships share existing Sune/J/T IDs rather than duplicating historical
@@ -88,7 +90,8 @@ a move-entry test cannot verify hand usage, comfort, arbitrary-state mastery or
 speed. OH sequences favor left-hand execution; the grip lesson discusses hand
 choice and mirrored triggers.
 
-The frontend image builds from `frontend/` alone. After changing the canonical
-backend catalog, copy it to `frontend/src/lib/algorithmCatalog.json`; backend
-unit tests require the two copies to match. Vite includes the bundled catalog
-in the app version hash so installed PWAs detect content-only updates.
+The frontend image builds from `frontend/` alone. For each catalog change, increase
+the canonical JSON's integer `revision` and copy the file to
+`frontend/src/lib/algorithmCatalog.json` byte for byte. The API computes its hash
+from the exact snapshot bytes, and Vite includes the bundled catalog in the app
+version hash.

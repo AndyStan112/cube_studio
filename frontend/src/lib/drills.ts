@@ -1,12 +1,12 @@
 import { readableMoves } from './notation';
-import catalog from './algorithmCatalog.json';
+import { activeCatalog as catalog } from './catalogSnapshot';
 import { skills, trees, type MethodId } from './curriculum';
 import { inverse, applyMove } from './cube';
 import { cubiesToFacelets } from './facelets';
 import { caseState, goalMet, parseLearningMoves, type Goal } from './learningGoals';
 export type Drill = { id: string; title: string; method: MethodId; skill: string; recognition?: boolean };
 export type DrillCase = { id: string; solution: string[]; goal: Goal; prompt: string; answer?: string; options?: string[]; allowed?: string; skill?: string; target?: [number,number,number] };
-export const recognitionLabels = ['Solved','H','Pi','U','T','Sune','Anti Sune','L'];
+export const recognitionLabels = catalog.sets.find(set => set.id === 'cmll')!.sections.map(section => section.name);
 export const permutationLabels = ['All corners match','Headlights','No headlights'];
 export const drillsFor = (method: MethodId): Drill[] => [
   ...(method === 'roux' ? [{ id:'cmll-recognition',title:'Two-look CMLL recognition',method,skill:'sune',recognition:true }, { id:'second-block',title:'Second-block pairing',method,skill:'second-block' }] : []),

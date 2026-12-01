@@ -1,9 +1,7 @@
 import { readableMoves } from './notation';
-import catalogData from './algorithmCatalog.json';
-import type { AlgorithmCatalog } from './api';
+import { activeCatalog as catalog } from './catalogSnapshot';
 import type { SkillNode, TreeNode, LessonSlide } from './curriculum';
 import type { Goal } from './learningGoals';
-const catalog = catalogData as AlgorithmCatalog;
 const moves = (s: string) => s.split(/\s+/).filter(Boolean);
 const page = (title: string, text: string, sequence = ''): LessonSlide => ({title, text, moves:moves(sequence)});
 const exercise = (label: string, sequence: string, goal: Goal = 'solved') => ({label, solution:moves(sequence), goal});
@@ -118,7 +116,7 @@ for (const look of twoLook) {
   const orienting = look.id === 'cmll-orient';
   advancedSkills.push(node(look.id, look.title, `${cases.length} cases`,
     cases.map(a => page(a.id === 'j-perm' ? 'Adjacent swap' : a.id === 'pll-y' ? 'Diagonal swap' : a.name.split(' · ')[0],
-      orienting ? cornerPatterns[a.id]
+      orienting ? (cornerPatterns[a.id] ?? a.description)
         : a.id === 'j-perm' ? 'Find the matching corner stickers on one side. Use a U turn to match the starting cube.'
           : 'When no side has a matching corner pair, use the diagonal swap. Align the corners with U if needed.',
       a.variations[0].moves)),

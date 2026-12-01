@@ -20,3 +20,5 @@
 @media (min-width:900px) {.drills-page .learning-cube-stage {height:320px;}}
 
 .drills-page input {scroll-margin-bottom:100px;}
+.drill-list-toolbar {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.drill-list-toolbar .icon-button {flex-shrink:0;}

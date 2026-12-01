@@ -1,10 +1,13 @@
+import hashlib
 import json
 import secrets
 from pathlib import Path
 
 # Stable algorithm/variation IDs are independent of set memberships. Future
 # practice records can refer to (algorithm_id, variation_id) from any set.
-_catalog = json.loads(Path(__file__).with_name("algorithm_catalog.json").read_text())
+CATALOG_BYTES = Path(__file__).with_name("algorithm_catalog.json").read_bytes()
+CATALOG_HASH = hashlib.sha256(CATALOG_BYTES).hexdigest()
+_catalog = json.loads(CATALOG_BYTES)
 ALGORITHM_SETS = _catalog["sets"]
 ALGORITHMS = _catalog["algorithms"]
 

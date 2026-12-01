@@ -75,6 +75,7 @@ def test_frontend_lesson_catalog_matches_backend_catalog():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[2]
-    frontend = json.loads((root / "frontend/src/lib/algorithmCatalog.json").read_text())
-    backend = json.loads((root / "backend/app/algorithm_catalog.json").read_text())
+    frontend = (root / "frontend/src/lib/algorithmCatalog.json").read_bytes()
+    backend = (root / "backend/app/algorithm_catalog.json").read_bytes()
+    assert json.loads(backend)["revision"] >= 1
     assert frontend == backend, "Copy the canonical backend catalog to frontend/src/lib/algorithmCatalog.json after editing it."

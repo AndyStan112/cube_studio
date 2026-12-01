@@ -1,5 +1,5 @@
 import { practiceMoves, type CubeEvent } from "./puzzles";
-import { api, ApiError, type AlgorithmCatalog, type Scramble, type Solve } from "./api";
+import { api, ApiError, type Scramble, type Solve } from "./api";
 export function readStored<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -8,31 +8,6 @@ export function readStored<T>(key: string, fallback: T): T {
 }
 export function writeStored(key: string, value: unknown) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage may be unavailable or full. */ }
-}
-const catalogKey = "cube-studio-catalog-v1";
-function isCatalog(value: unknown): value is AlgorithmCatalog {
-  const catalog = value as AlgorithmCatalog | null;
-  return !!catalog && Array.isArray(catalog.sets) && Array.isArray(catalog.algorithms)
-    && catalog.sets.every(s => typeof s.id === "string" && typeof s.name === "string" && Array.isArray(s.sections))
-    && catalog.algorithms.every(a => typeof a.id === "string" && typeof a.name === "string"
-      && Array.isArray(a.memberships) && Array.isArray(a.variations)
-      && a.variations.every(v => typeof v.id === "string" && typeof v.moves === "string"));
-}
-export function cachedCatalog(): AlgorithmCatalog | null {
-  const value = readStored<unknown>(catalogKey, null);
-  try { return isCatalog(value) ? value : null; } catch { return null; }
-}
-export async function refreshCatalog(): Promise<AlgorithmCatalog> {
-  try {
-    const value = await api<AlgorithmCatalog>("/algorithm-catalog", { signal: AbortSignal.timeout(6000) });
-    if (!isCatalog(value)) throw Error("Invalid algorithm catalog response");
-    writeStored(catalogKey, value);
-    return value;
-  } catch (error) {
-    const previous = cachedCatalog();
-    if (previous) return previous;
-    throw error;
-  }
 }
 export function localScramble(event: CubeEvent = "333"): Scramble {
   return { id: `local:${crypto.randomUUID()}`, moves: practiceMoves(event).join(" "), event };

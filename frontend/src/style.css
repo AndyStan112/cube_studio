@@ -594,7 +594,6 @@ select:focus {
   gap: 6px;
 }
 .cube-reset-tools {inset:8px 8px auto auto;}
-.timer-tour-cube {position:relative;}
 .tool-button {
   display: flex;
   align-items: center;
@@ -864,6 +863,14 @@ select:focus {
 .pwa-banner .text-button {
   font-size: 11px;
   min-height: 33px;
+}
+.catalog-update-banner {flex-wrap:wrap;}
+.catalog-update-banner > svg {flex-shrink:0;}
+.catalog-update-banner > span {min-width:16ch;}
+.catalog-update-banner .text-button {min-height:44px;font-size:.875rem;}
+.catalog-update-actions {display:flex;justify-content:flex-end;gap:8px;}
+@media (max-width:600px) {
+  .catalog-update-actions {flex-basis:100%;}
 }
 .pwa-help {
   position: relative;

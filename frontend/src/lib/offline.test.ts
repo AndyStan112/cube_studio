@@ -1,9 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 vi.mock("./api", async (importOriginal) => ({ ...await importOriginal<typeof import("./api")>(), api: vi.fn() }));
 import { api } from "./api";
-import { cachedCatalog, refreshCatalog, localScramble, localSolve, readStored, queueSolveEdit, flushSolveEdits } from "./offline";
+import { localScramble, localSolve, readStored, queueSolveEdit, flushSolveEdits } from "./offline";
 const request = vi.mocked(api);
-const catalog = { sets: [], algorithms: [] };
 beforeEach(() => {
   const storage = new Map<string, string>();
   vi.stubGlobal("localStorage", {
@@ -11,34 +10,6 @@ beforeEach(() => {
     setItem: (key: string, value: string) => storage.set(key, value),
   });
   request.mockReset();
-});
-describe("offline catalog", () => {
-  it("keeps the last successful catalog through failed requests and replaces it after recovery", async () => {
-    request.mockResolvedValueOnce(catalog);
-    expect(await refreshCatalog()).toEqual(catalog);
-    request.mockRejectedValueOnce(Error("Request failed (500)"));
-    expect(await refreshCatalog()).toEqual(catalog);
-    expect(cachedCatalog()).toEqual(catalog);
-    const updated = { sets: [{ id: "new", name: "New set", sections: [] }], algorithms: [] };
-    request.mockResolvedValueOnce(updated);
-    expect(await refreshCatalog()).toEqual(updated);
-    expect(cachedCatalog()).toEqual(updated);
-  });
-  it("does not replace cached data with malformed successful responses", async () => {
-    request.mockResolvedValueOnce(catalog);
-    await refreshCatalog();
-    request.mockResolvedValueOnce({ algorithms: null });
-    expect(await refreshCatalog()).toEqual(catalog);
-  });
-  it("handles corrupt storage and unavailable storage", async () => {
-    localStorage.setItem("cube-studio-catalog-v1", "broken");
-    expect(cachedCatalog()).toBeNull();
-    request.mockRejectedValueOnce(Error("offline"));
-    await expect(refreshCatalog()).rejects.toThrow("offline");
-    vi.stubGlobal("localStorage", { getItem: () => { throw Error("blocked"); }, setItem: () => { throw Error("full"); } });
-    request.mockResolvedValueOnce(catalog);
-    expect(await refreshCatalog()).toEqual(catalog);
-  });
 });
 it("generates local scrambles and saves complete solve records without the API", () => {
   const scramble = localScramble();

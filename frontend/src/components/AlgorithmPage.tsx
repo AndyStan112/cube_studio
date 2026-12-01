@@ -1,3 +1,5 @@
+import PageTutorial, { tutorialKey } from './PageTutorials';
+import { useTutorial } from './Tutorial';
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -13,12 +15,10 @@ import {
   RotateCcw,
   RotateCw,
   Gauge,
-  Hand,
-  ZoomIn,
 } from "lucide-react";
 import { type Algorithm, type AlgorithmCatalog } from "../lib/api";
 import type { CubeSize } from "../lib/cube";
-import { describeMove, readableMoves } from "../lib/notation";
+import { readableMoves } from "../lib/notation";
 import { belongsTo, algorithmFocus } from "../lib/catalog";
 import Sheet from './Sheet';
 import './AlgorithmPage.css';
@@ -27,8 +27,7 @@ const Cube = lazy(() => import("./Cube"));
 export default function AlgorithmPage({ algorithms, sets, puzzleSize: selectedPuzzle }: AlgorithmCatalog & { puzzleSize: CubeSize }) {
   const [query, setQuery] = useState('');
   const [libraryOpen, setLibraryOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
-  const [guideStep, setGuideStep] = useState(0);
+  const tutorial = useTutorial(tutorialKey('algorithms'));
   const [speedOpen, setSpeedOpen] = useState(false);
   const puzzleSets = sets.filter((item) => (item.puzzle_size ?? 3) === selectedPuzzle);
   const [selectedSet, setSelectedSet] = useState("all"),
@@ -165,7 +164,6 @@ export default function AlgorithmPage({ algorithms, sets, puzzleSize: selectedPu
         )}
       </aside>
 </>;
-  const currentMove = moves[Math.min(step, Math.max(0, moves.length-1))];
   return (
     <div className="algorithm-layout algorithm-page">
       <div className="algorithm-desktop-library">{library}</div>
@@ -179,7 +177,7 @@ export default function AlgorithmPage({ algorithms, sets, puzzleSize: selectedPu
           </div>
           <div className="algorithm-header-actions">
             <button className="icon-button" aria-label="Choose algorithm" title="Choose algorithm" onClick={() => { setPlaying(false); setLibraryOpen(true); }}><ListFilter size={22}/></button>
-            <button className="icon-button" aria-label="Algorithm guide" title="Algorithm guide" disabled={!algorithm} onClick={() => { setPlaying(false); setGuideStep(0); setGuideOpen(true); }}><Info size={22}/></button>
+            <button className="icon-button" aria-label="Algorithms tutorial" title="Algorithms tutorial" onClick={() => { setPlaying(false); tutorial.show(); }}><Info size={22}/></button>
           </div>
         </div>
         <div className={`cube-stage ${transparent ? 'is-see-through' : ''}`}>
@@ -200,13 +198,10 @@ export default function AlgorithmPage({ algorithms, sets, puzzleSize: selectedPu
         </div>
       </section>
       {speedOpen && <Sheet title="Playback speed" onClose={() => setSpeedOpen(false)}><div className="algorithm-speed-choices" role="group" aria-label="Playback speed">{[{value:2000,label:'0.5×',name:'Slow'},{value:1000,label:'1×',name:'Normal'},{value:500,label:'2×',name:'Fast'}].map(choice => <button key={choice.value} aria-pressed={speed === choice.value} onClick={() => { setSpeed(choice.value); setSpeedOpen(false); }}><strong>{choice.label}</strong><span>{choice.name}</span>{speed === choice.value && <Check size={20}/>}</button>)}</div></Sheet>}
-      {guideOpen && algorithm && <Sheet title="Algorithm guide" onClose={() => setGuideOpen(false)}>
-        <div className="algorithm-guide">
-          <div className="algorithm-guide-progress" role="progressbar" aria-label="Guide progress" aria-valuemin={0} aria-valuemax={3} aria-valuenow={guideStep+1}>{[0,1,2].map(index => <i key={index} className={index <= guideStep ? 'is-done' : ''}/>)}</div>
-          {guideStep === 0 ? <><h3>{algorithm.name}</h3><div className="algorithm-guide-tokens" aria-hidden="true">{moves.slice(0,4).map((move,index) => <span key={index}>{move}</span>)}</div><p>{algorithm.description}</p>{algorithm.source && <a className="text-button" href={algorithm.source} target="_blank" rel="noreferrer">Case reference</a>}</> : guideStep === 1 ? <><h3>Read a turn</h3><div className="algorithm-guide-move">{currentMove || 'R'}</div><p>{describeMove(currentMove || 'R')}</p><div className="algorithm-guide-symbols"><span><strong>′</strong><small>Reverse</small></span><span><strong>2</strong><small>Half turn</small></span></div></> : <><h3>Explore the cube</h3><div className="algorithm-guide-gestures"><span><Hand size={35}/><small>Drag to orbit</small></span><span><ZoomIn size={35}/><small>Pinch to zoom</small></span></div><div className="algorithm-guide-gestures"><span><RotateCcw size={26}/><small>Reset view</small></span><span><Eye size={26}/><small>See-through</small></span><span><Contrast size={26}/><small>Focus stickers</small></span></div><p>Yellow on top. Red facing you.</p></>}
-          <div className="algorithm-guide-navigation"><button className="text-button" disabled={guideStep === 0} onClick={() => setGuideStep(value => value-1)}>Back</button><span>{guideStep+1}/3</span><button className="button" onClick={() => guideStep === 2 ? setGuideOpen(false) : setGuideStep(value => value+1)}>{guideStep === 2 ? 'Done' : 'Next'}</button></div>
-        </div>
-      </Sheet>}
+      {tutorial.open && <PageTutorial page="algorithms" onClose={tutorial.close} extra={algorithm && <>
+        <p>{algorithm.description}</p>
+        {algorithm.source && <a className="text-button" href={algorithm.source} target="_blank" rel="noreferrer">Case reference</a>}
+      </>}/>}
     </div>
   );
 }

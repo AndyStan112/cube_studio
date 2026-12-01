@@ -1,3 +1,5 @@
+import PageTutorial, { tutorialKey } from './PageTutorials';
+import { useTutorial } from './Tutorial';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { Check, ChevronLeft, Eye, EyeOff, GraduationCap, Info, Pause, Play, RotateCcw, Settings2, SkipBack, SkipForward, X } from "lucide-react";
 import { readStored, writeStored } from "../lib/offline";
@@ -85,6 +87,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
     [resetView, setResetView] = useState(0);
   const offline = useRef(new OfflineSolver()),
     generation = useRef(0);
+  const tutorial = useTutorial(tutorialKey('solver'), true, flow !== 'solution' && !localStorage.getItem(savedKey));
   const initial = useMemo(() => faceletsToCubies(input, size), [input, size]);
   const moves = useMemo(() => selected?.notation ?? [], [selected]);
   const stages = selected?.stages;
@@ -487,7 +490,7 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
       <header className="solver-app-header">
         <button className="icon-button" aria-label="Back" disabled={locked} onClick={() => flow === 'solution' ? goTo('input') : flow === 'input' ? goTo('style') : onClose()}><ChevronLeft size={24}/></button>
         <h1>{flow === 'style' ? 'New solve' : flow === 'solution' ? guided ? 'Guided solve' : 'Your solution' : cameraReady ? 'Cube scanned' : `${representation === 'camera' ? 'Scan' : 'Set up'} your ${size}×${size}`}</h1>
-        <button className="icon-button" aria-label="Solver information" onClick={() => { setPlaying(false); setSheet('info'); }}><Info size={22}/></button>
+        <button className="icon-button" aria-label="Solver tutorial" onClick={() => { setPlaying(false); tutorial.show(); }}><Info size={22}/></button>
         <button className="icon-button" aria-label={locked ? 'Cancel search' : 'Close solver'} onClick={() => locked ? void cancel() : onClose()}><X size={22}/></button>
       </header>
       {flow === 'style' && <section className="solver-style-screen">
@@ -752,6 +755,8 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
 
       </section>}
       </div>
+      {tutorial.open && !sheet && <PageTutorial page="solver" onClose={tutorial.close}
+        extra={<button className="text-button" onClick={() => { tutorial.close(); setSheet('info'); }}>Solver details</button>}/>}
       {sheet && <Sheet title={sheet === 'style' ? 'Solve style' : sheet === 'tools' ? 'Input options' : 'Solver information'} onClose={() => setSheet(null)}>
         {sheet === 'style' ? <>{styleChoices}<button className="button" onClick={() => { writeStored(methodKey, method); setSheet(null); }}>Use this style</button></> : sheet === 'tools' ? <>
           <div className="representation-toggle" role="group" aria-label="Cube input">{(['camera','2d','text','3d'] as const).map(view => <button className="button" key={view} aria-pressed={representation === view} disabled={locked} onClick={() => { setRepresentation(view); setSheet(null); }}>{view === 'camera' ? 'Video' : view === 'text' ? 'Text' : view.toUpperCase()}</button>)}</div>
@@ -769,8 +774,6 @@ export default function SolverPage({ size = 3, training, updateTraining, onClose
           <p>{guided ? 'The solution follows a teaching method. Play advances the cube and pauses at checkpoints so you can match your physical cube before continuing. Guided solving needs an internet connection.' : size === 3 ? 'The solver searches for a short solution. Verified means the moves solve your cube; Optimal means the search has proved there is no shorter solution in the half-turn metric.' : 'The solver reduces the centers and edge groups, then solves the cube. The result is verified, but shortest length is not guaranteed.'}</p>
           {guided && <><h3>{methodLabel}</h3><p>{method === 'roux' ? 'Build two side blocks, solve corners with two-look CMLL, then finish the last six edges with U and middle-slice turns.' : method === 'meyer' ? 'Solve opposite centers, build and preserve the left block, then finish centers and edge groups before the beginner 3×3 finish.' : method === 'reduction_beginner' ? 'Group the centers and edges, then finish using the beginner 3×3 method.' : 'Build the white cross, finish the first two layers, then solve the last layer.'}</p></>}
           {mode && <p>Execution: {mode.toLowerCase()}.</p>}
-          <h3>Controls</h3><p>Play or pause the animation, step backward or forward one move, or restart playback. Drag the cube to orbit and pinch to zoom. Reset view restores yellow up and red front.</p>
-          <h3>Entering a cube</h3><p>Scan all six faces with live video or upload a video. Input options also includes sticker editors, text input, and saved scrambles. Changing solve style keeps your scanned cube.</p>
           {representation === 'text' && <p>Enter {stickerCount} stickers in U R F D L B order, reading each face left to right, top to bottom. {area} letters per face. Read each face left to right, top to bottom, looking directly at it. Keep U above the side faces, B above U, and F above D. {size % 2 === 1 ? `Letter ${Math.floor(area / 2) + 1} is the fixed center.` : 'The 4×4 has no fixed centers; use the displayed color reference.'}</p>}
         </div>}
       </Sheet>}

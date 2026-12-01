@@ -80,18 +80,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globPatterns: ["**/*.{js,css,html,png,svg,woff2}"],
         navigateFallbackDenylist: [/^\/api\//],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname === "/api/algorithm-catalog",
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "cube-algorithm-catalog-v2",
-              networkTimeoutSeconds: 3,
-              expiration: { maxEntries: 1 },
-              cacheableResponse: { statuses: [200] },
-            },
-          },
-        ],
+
       },
     }),
   ],

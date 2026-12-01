@@ -1,4 +1,5 @@
 import { moveDescription } from '../lib/teaching';
+import './MovePad.css';
 
 const faceTurns = ['R', 'L', 'U', 'F', 'B', 'D'];
 

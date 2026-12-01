@@ -1,3 +1,5 @@
+import PageTutorial, { tutorialKey } from './PageTutorials';
+import { useTutorial } from './Tutorial';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Box, Check, ChevronRight, Info, Layers3, LockKeyhole, RotateCcw, Sparkles, Trophy, Zap } from 'lucide-react';
 import { applyMove, inverse, type Cubie } from '../lib/cube';
@@ -23,7 +25,7 @@ export default function LearningPage({ progress, award }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const [activity, setActivity] = useState(false);
-  const [help, setHelp] = useState(false);
+  const tutorial = useTutorial(tutorialKey('learn'));
   const historySession = useRef(crypto.randomUUID());
   useEffect(() => { const back = (event: PopStateEvent) => { setFocused(null); setSelected(event.state?.cubeLearning?.session === historySession.current ? event.state.cubeLearning.skill : null); }; window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
   const closeSkill = () => { if (history.state?.cubeLearning?.session === historySession.current) history.back(); else setSelected(null); };
@@ -41,7 +43,7 @@ export default function LearningPage({ progress, award }: Props) {
   if (selected) return <SkillFlow key={selected} skill={skills[selected]} method={method} progress={progress} award={award} onBack={closeSkill} />;
   const point = (id: string) => { const node = skillGraph.find(n => n.id === id)!; return { x: 50 + node.lane * 100, y: 38 + node.rank * mapRowHeight }; };
   return <div className="learning-shell">
-    <div className="learning-map-toolbar"><div><strong>{mastered} / {skillGraph.length} skills</strong><small>Level {level.level} · {progress.xp} XP</small></div>{next && <button className="text-button" onClick={() => openSkill(next.id)}>Continue</button>}<button className="icon-button" aria-label="About the skill tree" onClick={() => setHelp(true)}><Info size={21}/></button></div>
+    <div className="learning-map-toolbar"><div><strong>{mastered} / {skillGraph.length} skills</strong><small>Level {level.level} · {progress.xp} XP</small></div>{next && <button className="text-button" onClick={() => openSkill(next.id)}>Continue</button>}<button className="icon-button" aria-label="Learn tutorial" onClick={tutorial.show}><Info size={21}/></button></div>
     <label className="learning-method"><span>Learning path</span><select aria-label="Learning path" value={method} onChange={event => {setMethod(event.target.value as MethodId);writeStored('cube-studio-learning-path-v1',event.target.value);setFocused(null);window.scrollTo({top:0,behavior:'instant'});}}>{(Object.keys(trees) as MethodId[]).map(id=><option key={id} value={id}>{trees[id].title}</option>)}</select></label>
     <div className="skill-map" aria-label="Cube skills: branching prerequisite map" style={{ height: mapHeight }}>
       <svg className="skill-connections" viewBox={`0 0 300 ${mapHeight}`} preserveAspectRatio="none" aria-hidden="true">
@@ -71,7 +73,7 @@ export default function LearningPage({ progress, award }: Props) {
       {!graphAvailable(focused, progress) && <div className="node-prerequisites"><h3>Unlock this skill</h3><div><strong>{trees[method].title}</strong>{trees[method].nodes.find(n => n.id === focused)!.requires.map((group,i) => <p key={i}>{group.map(id => skills[id].title).join(' or ')}</p>)}</div></div>}
       <button className="button" disabled={!graphAvailable(focused, progress)} onClick={() => openSkill(focused)}>{progress.skills[focused]?.passed ? 'Practise again' : progress.skills[focused]?.lesson ? 'Resume skill' : 'Start lesson'} · {skills[focused].minutes} min</button>
     </Sheet>}
-    {help && <Sheet title="Your skill tree" onClose={() => setHelp(false)}><div className="solver-info-copy"><p>Choose Beginner, CFOP, Roux or One-handed. Follow the connectors; shared skills keep their progress when you switch paths.</p><p>Each node has a lesson, practice and a test. Passing the test unlocks connected skills. Open any locked node to see its prerequisites.</p><p>Lightning nodes are optional technique upgrades. Learning progress is saved for this profile on this device.</p><button className="text-button" onClick={() => { setHelp(false); setActivity(true); }}>View XP activity</button></div></Sheet>}
+    {tutorial.open && <PageTutorial page="learn" onClose={tutorial.close} extra={<button className="text-button" onClick={() => { tutorial.close(); setActivity(true); }}>View XP activity</button>}/>}
     {activity && <Sheet title="XP activity" onClose={() => setActivity(false)}><XPActivity progress={progress}/></Sheet>}
   </div>;
 }
