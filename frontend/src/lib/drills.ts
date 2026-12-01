@@ -4,7 +4,7 @@ import { inverse, applyMove } from './cube';
 import { cubiesToFacelets } from './facelets';
 import { caseState, goalMet, parseLearningMoves, type Goal } from './learningGoals';
 export type Drill = { id: string; title: string; method: MethodId; skill: string; recognition?: boolean };
-export type DrillCase = { id: string; solution: string[]; goal: Goal; prompt: string; answer?: string; options?: string[]; skill?: string; target?: [number,number,number] };
+export type DrillCase = { id: string; solution: string[]; goal: Goal; prompt: string; answer?: string; options?: string[]; allowed?: string; skill?: string; target?: [number,number,number] };
 export const recognitionLabels = ['Solved','H','Pi','U','T','Sune','Anti Sune','L'];
 export const permutationLabels = ['All corners match','Headlights','No headlights'];
 export const drillsFor = (method: MethodId): Drill[] => [
@@ -30,9 +30,25 @@ export function drillCases(drill: Drill): DrillCase[] {
   if (drill.id === 'second-block') return ["R U R'", "R U' R'", "R' U R", "R' U2 R", "R U' R' U R U R'", "M U R U' R' M'", "R' U R U2 R U' R'", "R U2 R' M' U M"].map((s,i) => ({id:`sb-${i}`,solution:s.split(' '),goal:'two-blocks',prompt:'Restore the right block. Preserve the left block.'}));
   return skills[drill.skill].cases.map((c,i) => ({...c,id:`${drill.id}-${i}`,prompt:c.label}));
 }
-export function prepareDrillCase(c: DrillCase, auf = ''): DrillCase {
-  // Random U setups vary the holding angle without changing the recognition family.
-  return auf ? {...c,solution:[auf,...c.solution]} : c;
+export function drillShuffle(c: DrillCase): string[] {
+  const faces = c.goal === 'left-square' || c.goal === 'left-block' || c.goal === 'two-blocks'
+    ? ['U', 'R']
+    : c.goal === 'edge' || c.goal === 'cross' || c.goal === 'bottom-layer'
+      ? ['U', 'R', 'L', 'F', 'B'] : [];
+  if (!faces.length) return [];
+  const shuffle: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const choices = faces.filter(face => face !== shuffle.at(-1)?.[0]);
+    const face = choices[Math.floor(Math.random() * choices.length)];
+    shuffle.push(face + ['', "'", '2'][Math.floor(Math.random() * 3)]);
+  }
+  return shuffle;
+}
+
+export function prepareDrillCase(c: DrillCase, auf = '', shuffle: string[] = []): DrillCase {
+  // Keep the setup and reference exact inverses, including the three opening turns.
+  const solution = [...(auf ? [auf] : []), ...c.solution, ...inverse(shuffle)];
+  return {...c, solution};
 }
 export const setupMoves = (c: DrillCase) => inverse(c.solution);
 export function evaluateDrill(c: DrillCase, answer: string) {

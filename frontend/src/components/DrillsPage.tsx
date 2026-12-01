@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, RotateCcw, BookOpen, Check } from 'lucide-react';
-import { drillsFor, drillCases, evaluateDrill, prepareDrillCase, setupMoves, type Drill, type DrillCase } from '../lib/drills';
+import { drillsFor, drillCases, evaluateDrill, prepareDrillCase, drillShuffle, setupMoves, type Drill, type DrillCase } from '../lib/drills';
 import { trees, type MethodId } from '../lib/curriculum';
 import { caseState } from '../lib/learningGoals';
 import { readStored } from '../lib/offline';
 import { drillReward, type LearningProgress, type LearningAction } from '../lib/learning';
 import LearningCube from './LearningCube';
+import MovePad from './MovePad';
 import './LearningPage.css';
 import './DrillsPage.css';
 type Props = { progress: LearningProgress; award: (a: LearningAction) => number; initialDrill?: string; active: boolean; onLearn: () => void };
@@ -31,20 +32,23 @@ export default function DrillsPage({progress,award,initialDrill,onLearn,active}:
     if (!historyPushed.current) {history.pushState({...history.state,cubeDrill:session.current},'');historyPushed.current=true;}
     const cases = drillCases(selected);
     const pool = cases.filter(c => c.id !== challenge?.id);
-    const picked = repeat ?? prepareDrillCase((pool.length ? pool : cases)[Math.floor(Math.random()*(pool.length || cases.length))], ['', 'U', 'U2', "U'"][Math.floor(Math.random()*4)]);
+    const source = (pool.length ? pool : cases)[Math.floor(Math.random() * (pool.length || cases.length))];
+    const vary = !selected.recognition && selected.skill !== "cross-planning";
+    const picked = repeat ?? prepareDrillCase(source, ['', 'U', 'U2', "U'"][Math.floor(Math.random() * 4)], vary ? drillShuffle(source) : []);
     setDrill(selected);setChallenge(picked);setAttempt(crypto.randomUUID());setAnswer('');setFeedback('');setDone(false);setRevealed(false);setPlay(false);setElapsed(null);settled.current=false;startTime.current=performance.now();
   }
   useEffect(() => { if (initialDrill) { const selected=drillsFor('roux').find(d => d.id===initialDrill); if(selected)next(selected); } }, [initialDrill]);
-  function submit(value: string) {
+  function submit(value?: string) {
     if (!drill || !challenge || settled.current) return;
     try {
-      const result = drill.recognition ? {correct:value===challenge.answer,turns:0,reference:0} : evaluateDrill(challenge,value);
+      const selfReported = value === undefined;
+      const result = selfReported ? {correct:!drill.recognition,turns:0,reference:0} : drill.recognition ? {correct:value===challenge.answer,turns:0,reference:0} : evaluateDrill(challenge,value);
       if (!result.correct) {setFeedback(drill.recognition ? challenge.skill === 'j-perm' ? 'Try again. Compare the two corner stickers on each side.' : 'Try again. Check only the yellow corner stickers.' : 'The target is not restored yet. Check the preserved pieces too.');return;}
       settled.current=true;setDone(true);setElapsed((performance.now()-startTime.current)/1000);
-      const earned = revealed ? 0 : award({type:'exercise',id:attempt,skill:challenge.skill ?? drill.skill,methodId:drill.method,event:'333',drillId:drill.id,caseId:challenge.id,turns:drill.recognition ? undefined : result.turns,durationMs:Math.round(performance.now()-startTime.current)});
+      const earned = revealed ? 0 : award({type:'exercise',id:attempt,skill:challenge.skill ?? drill.skill,methodId:drill.method,event:'333',drillId:drill.id,caseId:challenge.id,turns:drill.recognition || selfReported ? undefined : result.turns,durationMs:Math.round(performance.now()-startTime.current)});
       if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
       setCount(c=>c+1);setXp(x=>x+earned);
-      setFeedback(drill.recognition ? `${challenge.answer} · ${earned ? '+'+earned+' XP' : 'Practice complete'}` : `${result.turns} turns · reference ${result.reference}${result.turns < result.reference ? ' · shorter solution' : ''} · ${earned ? '+'+earned+' XP' : 'Practice complete'}`);
+      setFeedback(selfReported ? (earned ? `+${earned} XP` : 'Practice complete') : drill.recognition ? `${challenge.answer} · ${earned ? '+'+earned+' XP' : 'Practice complete'}` : `${result.turns} turns · reference ${result.reference}${result.turns < result.reference ? ' · shorter solution' : ''} · ${earned ? '+'+earned+' XP' : 'Practice complete'}`);
     } catch(e) {setFeedback((e as Error).message);}
   }
   const finish = () => {if(history.state?.cubeDrill === session.current)history.back();else {setDrill(null);setChallenge(null);historyPushed.current=false;}};
@@ -52,9 +56,9 @@ export default function DrillsPage({progress,award,initialDrill,onLearn,active}:
     {drill && challenge ? <>
       <header className="drill-header"><button className="icon-button" aria-label="Back to drills" onClick={finish}><ArrowLeft size={22}/></button><h2>{drill.title}</h2><span>{count} reps · {xp} XP</span></header>
       <p className="drill-prompt">{challenge.prompt}</p>
-      {active && <LearningCube key={`${attempt}:${play}`} moves={play ? challenge.solution : []} initialState={caseState(challenge.solution)} autoPlay={play} label="Drill case" />}
+      {active && <LearningCube key={`${attempt}:${play}`} moves={play ? challenge.solution : []} initialState={caseState(challenge.solution)} target={challenge.target ? [challenge.target] : undefined} autoPlay={play} label="Drill case" />}
       {!drill.recognition && <div className="drill-setup"><span>Set up from solved</span><p>{setupMoves(challenge).join(' ')}</p></div>}
-      {drill.recognition ? <div className="drill-answers" style={{gridTemplateColumns:`repeat(${Math.min(challenge.options!.length,4)},minmax(0,1fr))`}} role="group" aria-label="Corner family">{challenge.options!.map(label => <button key={label} disabled={done} onClick={() => submit(label)}>{label}</button>)}</div> : <form onSubmit={e=>{e.preventDefault();submit(answer);}}><label htmlFor="drill-answer">Your solution</label><input id="drill-answer" value={answer} disabled={done} onChange={e=>setAnswer(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="R U R′ …"/><button className="button" disabled={!answer.trim() || done}>Check solution</button></form>}
+      {drill.recognition ? <div className="drill-answers" style={{gridTemplateColumns:`repeat(${Math.min(challenge.options!.length,4)},minmax(0,1fr))`}} role="group" aria-label="Corner family">{challenge.options!.map(label => <button key={label} disabled={done} onClick={() => submit(label)}>{label}</button>)}</div> : <form onSubmit={e=>{e.preventDefault();submit(answer);}}><label htmlFor="drill-answer">Your solution</label><input id="drill-answer" value={answer} disabled={done} onChange={e=>setAnswer(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="R U R′ …"/>{!done && <><MovePad faces={challenge.allowed ? ['M', 'U'] : [...new Set(['R', 'L', 'U', 'F', 'B', 'D', ...challenge.solution.map(move => move.replace(/[2']$/, ''))])]} onMove={move => {setAnswer(value => `${value} ${move}`.trim());setFeedback('');}}/><div className="skill-bottom-actions"><button className="text-button" type="button" onClick={() => submit()}><Check size={18}/>I did it</button><button className="button" disabled={!answer.trim()}>Check solution</button></div></>}</form>}
       <p className={`drill-feedback${done ? ' success' : ''}`} role="status">{done && <Check size={18}/>} {feedback}{done && elapsed !== null ? ` · ${elapsed.toFixed(1)} s` : ''}</p>
       {revealed && <div className="drill-reference"><strong>{drill.recognition ? challenge.answer : 'Reference solution'}</strong><p>{challenge.solution.join(' ')}</p><button className="text-button" onClick={()=>setPlay(true)}>Play solution</button></div>}
       <div className="drill-actions">{done ? <><button className="icon-button" aria-label="Repeat this case" onClick={()=>next(drill,challenge)}><RotateCcw size={20}/></button><button className="button" onClick={()=>next(drill)}>Next case</button></> : <><button className="text-button" onClick={()=>{setRevealed(true);setFeedback('Reference shown · this attempt earns no XP.');}}>Show reference</button><button className="text-button" onClick={()=>next(drill)}>Skip case</button></>}</div>

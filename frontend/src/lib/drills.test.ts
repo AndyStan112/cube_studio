@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { drillsFor,drillCases,evaluateDrill,prepareDrillCase,recognitionLabels,permutationLabels } from './drills';
+import { drillsFor,drillCases,evaluateDrill,prepareDrillCase,drillShuffle,setupMoves,recognitionLabels,permutationLabels } from './drills';
 import { trees, type MethodId } from './curriculum';
 import { caseState,goalMet } from './learningGoals';
 import { emptyLearning, earnLearning } from './learning';
@@ -16,6 +16,17 @@ describe('dedicated drills',()=>{
       }
     });
   }
+  it('adds three opening turns without breaking the preserved block or the reference',()=>{
+    const source=drillCases(drillsFor('roux').find(d=>d.id==='second-block')!)[0];
+    const shuffle=drillShuffle(source);
+    expect(shuffle).toHaveLength(3);
+    const challenge=prepareDrillCase(source,'U',shuffle);
+    expect(setupMoves(challenge).slice(0,3)).toEqual(shuffle);
+    expect(goalMet(caseState(challenge.solution),'left-block')).toBe(true);
+    expect(evaluateDrill(challenge,challenge.solution.join(' ')).correct).toBe(true);
+    const recognition=drillCases(drillsFor('roux').find(d=>d.recognition)!)[0];
+    expect(drillShuffle(recognition)).toEqual([]);
+  });
   it('rejects a wrong solution and allows a different valid sequence',()=>{
     const c=drillCases(drillsFor('roux').find(d=>d.id==='second-block')!)[0];
     expect(evaluateDrill(c,'U').correct).toBe(false);
