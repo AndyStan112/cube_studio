@@ -8,8 +8,12 @@ services:
         condition: service_healthy
   backend:
     build: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
     networks: [default, solver_private]
     environment:
+      CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY:-}
       MONGO_URL: mongodb://mongo:27017
       SOLVER_WORKER_URL: http://solver:8081
     ports:

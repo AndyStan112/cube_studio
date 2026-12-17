@@ -3,6 +3,9 @@ services:
   frontend:
     image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}
   backend:
+    environment:
+      CUBE_TEST_AUTH: "1"
+      CLERK_ISSUER: ""
     image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE}
   solver:
     image: ${SOLVER_IMAGE:?Set SOLVER_IMAGE}

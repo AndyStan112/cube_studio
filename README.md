@@ -4,19 +4,32 @@ A mobile-first speedcube training prototype. React + TypeScript + Vite, React Th
 
 ## Run
 
-Requires Docker with Compose:
+Requires Docker with Compose. Run this from the repository root:
 
 ```sh
-docker compose up --build -d
+docker compose up
 ```
+
+Add `-d` to run in the background. After a pull that changes application
+code, use `docker compose up --build` to rebuild your local images. The first
+build downloads about 2 GB of lookup tables for the 4x4 and 5x5 solver.
 
 - App: http://localhost:5173
 - API docs: http://localhost:8000/docs
 - Health: http://localhost:8000/api/health
 
-Choose a demo user in the sign-in picker to save solves. The algorithm lab and scramble generation work without an account. MongoDB data persists in the `mongo_data` volume. `docker compose down` stops the stack and retains data.
+Practice as a guest or select Sign in on the timer to save solves to your account. MongoDB data persists in the `mongo_data` volume. `docker compose down` stops the stack and retains data.
 
 The frontend is built with Vite and served by Nginx in Compose. Nginx forwards `/api` to FastAPI, so mobile clients on the same network can use `http://<your-computer-ip>:5173` without a separate API URL. MongoDB has no host port. The API docs port binds only to localhost.
+
+### Windows with WSL 2
+
+1. Start Docker Desktop. In **Settings > Resources > WSL Integration**, enable
+   the Ubuntu distribution that contains the checkout and select **Apply**.
+2. Install the **WSL** extension in VS Code on Windows. In that Ubuntu
+   terminal, change to the repository directory and run `code .`.
+3. Check that the VS Code status bar says **WSL** with your distribution name.
+   Run `docker compose up` from the integrated terminal.
 
 ## PWA
 
@@ -24,7 +37,7 @@ Serve the app through a trusted HTTPS domain to install it. On iPhone use Safari
 
 The service worker caches the app, 3D assets, and offline solver worker after the first online visit. The last successful algorithm catalog is also stored locally without an expiry: startup and reconnection refresh it, while failed requests (including HTTP 500 responses) keep the previous catalog usable.
 
-Scrambles fall back to local practice random moves when the API is unavailable. Timer solves can be saved without signing in; new offline solves stay on this device and are labeled accordingly. Previously loaded account history and the current demo user are stored locally. Offline penalty edits and deletions of online solves are queued and retried on reconnection or the next visit. Initial sign-in still requires the API. Solution playback and solving use the bundled offline solver when the backend is unavailable. Clear browser site data to remove locally stored history and catalogs. App updates wait for the user to reload.
+Scrambles fall back to local practice random moves when the API is unavailable. New offline solves stay on this device and are labeled accordingly. Previously loaded solve history is cached locally. Offline penalty edits and deletions of online solves are queued and retried on reconnection or the next visit. Sign-in requires a connection to Clerk. Solution playback and solving use the bundled offline solver when the backend is unavailable. Clear browser site data to remove locally stored history and catalogs. App updates wait for the user to reload.
 
 Install icons (including the Apple touch icon) use content-derived version URLs,
 so changing the artwork updates both the manifest icon metadata and the offline
@@ -38,7 +51,7 @@ and [platform metadata update behavior](https://web.dev/learn/pwa/update).
 
 ## Features
 
-- Mock sign-in with three hardcoded, shared demo users (Andy, Alex, Sam). No passwords, registration, or real OAuth. Anyone can select any demo user and access that profile’s solves.
+- Optional Clerk sign-in and guest practice.
 - Shared 3×3 / 4×4 / 5×5 puzzle selector across timer, algorithms, and solver. Server and offline practice scrambles use 25 / 40 / 60 random moves respectively, including wide turns on bigger cubes. These are practice scrambles rather than WCA random-state generation. The timer can preview each scrambled cube in 3D.
 - Tap or Space to start/stop the timer; manual time input accepts `24.53` and `1:02.45`.
 - Explicit save/discard, per-solve +2/DNF penalties, deletion, scramble history, best time, trimmed averages of 5/12, and session mean. History, best times, means, and averages are separate for each puzzle. Statistics use the most recent 1,000 online solves per puzzle across visits; older records without an event remain 3×3. Offline solves retain their puzzle type. Changing puzzle is disabled while timing or while a time is awaiting save/discard. One DNF can be discarded as the worst time in a trimmed average; two produce DNF.
@@ -103,7 +116,7 @@ To develop the backend directly with [uv](https://docs.astral.sh/uv/) (Python 3.
 
 ```sh
 uv sync --project backend --locked
-MONGO_URL=mongodb://localhost:27017 uv run --project backend --locked uvicorn app.main:app --app-dir backend --reload
+MONGO_URL=mongodb://localhost:27017 uv run --project backend --locked uvicorn app.main:app --app-dir backend --env-file backend/.env --reload
 ```
 
 `backend/pyproject.toml` declares dependencies and `backend/uv.lock` locks them. Use `uv add --project backend <package>` to add a runtime dependency, or add `--dev` for development tools. Docker installs only runtime dependencies; CI includes the development group.
@@ -135,7 +148,7 @@ React was chosen because React Three Fiber integrates Three.js scene objects and
 - `frontend/src/lib/api.ts`: API boundary, solve types, time parsing, and statistics.
 - `backend/app/domain.py`: scramble generation and initial algorithm catalog, separate from persistence/authentication.
 - `backend/app/main.py`: API, user-scoped solve storage, and collection indexes.
-- `backend/app/auth.py`: provider-independent identity dependency plus the current mock provider.
+- `backend/app/auth.py`: Clerk session verification and identity dependency.
 - `frontend/src/lib/auth.ts`: auth adapter; API requests obtain their token here rather than reading storage directly.
 
 Next features should get separate service/router boundaries as they are implemented:
@@ -145,13 +158,13 @@ Next features should get separate service/router boundaries as they are implemen
 3. **Algorithm sets**: `GET /api/algorithm-catalog` returns independent `sets` and `algorithms`. Sets and algorithms include `puzzle_size` (3, 4, or 5; older cached entries default to 3). Each algorithm has stable `id`, `memberships`, and `variations`; each variation has stable `id`, `name`, and `moves`, plus an optional case label. Save future practice records against `(algorithm_id, variation_id)` so set membership does not duplicate progress. Each membership references a `set_id` and its `section_ids`. Sets define their own `sections` with stable IDs and sticker `focus` values (`all`, `last-layer`, `last-layer-corners`, `corner-orientation`, `corner-permutation`). Add or reorganize sections in `backend/app/algorithm_catalog.json` and update those memberships; an algorithm can be in multiple sets or sections without copying it. Orientation focus keeps yellow corner stickers; permutation focus keeps side corner stickers. The current catalog is seeded in that JSON file; a database can preserve these IDs and relationships. `GET /api/algorithms` retains the original default-variation response for older installed clients. The catalog API also derives the earlier `set_ids` field for installed clients. The new catalog has a versioned offline cache so old cached response shapes are not reused.
 4. **Roux teaching**: separate curriculum for first block, second block, CMLL, and last six edges, reusing cube visualization and playback for stage-specific drills. Current OLL examples are trainer demonstrations, not a Roux curriculum.
 
-## Replacing mock auth with Clerk
+## Clerk authentication
 
-The current picker is explicitly a mock: its `mock:demo-*` tokens are public profile selectors, not credentials. Old password login, registration, and session endpoints are removed. Existing database users, sessions, and solves remain untouched, but old accounts are not accessible through the demo picker.
+Set `VITE_CLERK_PUBLISHABLE_KEY` in `frontend/.env.local` before starting Vite or building the frontend. Set `CLERK_ISSUER` in `backend/.env` to the matching Clerk Frontend API URL, including HTTPS. Restart both services after changes. Verification uses public signing keys and requires no secret key.
 
-To integrate Clerk, replace the frontend auth adapter with Clerk session APIs (`getToken`, current user, sign-out) and replace the picker with Clerk’s sign-in UI. Keep API token retrieval asynchronous so token refresh works. On the backend, implement `AuthProvider.authenticate` to verify Clerk JWT signatures, issuer, audience, and expiry, then return an `Identity`. Configure `get_auth_provider` to use it and remove the mock-only `/api/auth/users` catalog. Map Clerk subjects to stable application user IDs; solve handlers use only `Identity.id`, so providers stay out of solve logic. Preserve that mapping if migrating demo solves or old ObjectId-owned solves; they are not automatically assigned to external accounts.
+For local Docker builds, run `docker compose --env-file frontend/.env.local up --build` from the repository root. Compose reads the API issuer from `backend/.env`. Without a publishable key, the frontend runs in guest mode. See [production setup](deploy/README.md#clerk-sign-in) for the release workflow.
 
-The prototype uses system fonts. Real account security and recovery belong to the future provider integration.
+Local origins default to localhost and 127.0.0.1 on port 5173. For deployment, configure `CLERK_AUTHORIZED_PARTIES` with comma-separated app origins and set `CLERK_AUDIENCE` if session tokens include an audience. Clerk subjects own their solves. Old demo records remain separate. Only isolated tests should enable `CUBE_TEST_AUTH=1` with no issuer.
 
 ## Diagnostics
 
@@ -159,7 +172,7 @@ The prototype uses system fonts. Real account security and recovery belong to th
 
 Reports identify the exact frontend source fingerprint, capture-time build, loaded script URLs, active/waiting service worker, browser, viewport, camera track settings (device IDs redacted), original video metadata, sample timestamps, detected corners and RGB values, neighboring-side evidence, accepted face revisions, worker request/response payloads and timings, exceptions and failed network requests. Credentials, headers, request bodies, arbitrary browser storage and solve history are not copied. JPEG frame images are visual references; the logged detector readings and worker payloads preserve the actual numerical inputs for deterministic replay. A checkpoint recovered after an interrupted recording is marked `recordingFinalized: false`.
 
-The API streams archives to temporary files with a 64 MiB limit, validates the ZIP and stores it in the `diagnostic_archives` GridFS bucket on the existing persistent MongoDB volume. Reports have a 30-day retention period (startup and hourly cleanup), a 1 GiB global quota and a ten-per-installation daily allowance. Guest users can send reports. There is deliberately no public listing or download API, and shared demo identities do not grant access to reports.
+The API streams archives to temporary files with a 64 MiB limit, validates the ZIP and stores it in the `diagnostic_archives` GridFS bucket on the existing persistent MongoDB volume. Reports have a 30-day retention period (startup and hourly cleanup), a 1 GiB global quota and a ten-per-installation daily allowance. Guest users can send reports. There is deliberately no public listing or download API.
 
 Retrieve reports using server access. List recent IDs with:
 

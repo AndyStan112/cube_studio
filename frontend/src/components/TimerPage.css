@@ -12,6 +12,7 @@
 .timer-screen .timer-zone {min-height:clamp(210px,31dvh,330px);border:0;background:transparent;}
 .timer-screen .timer-status {min-height:22px;font-size:.8125rem;text-transform:none;letter-spacing:0;color:var(--text-dim);}
 .timer-screen .time-display {font-size:clamp(80px,24vw,120px);padding:8px 0;line-height:1.2;}
+.timer-screen .time-display.with-minutes {font-size:min(17vw,120px);}
 .timer-screen .timer-entry {padding:8px 0 12px;border:0;}
 .timer-screen .entry-switch {gap:10px;}
 .timer-screen .entry-switch button {display:grid;place-items:center;min-width:48px;min-height:44px;padding:10px;border-radius:12px;}

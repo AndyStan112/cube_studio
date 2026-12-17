@@ -14,6 +14,26 @@ ssh -t andy@ssh.windogs.win 'sudo bash /home/andy/apps/cube_studio/setup/scripts
 
 The script creates a separate kubeconfig at `/home/andy/.kube/cube-studio.yaml`. Existing kubeconfigs stay in place. The Kubernetes API and kubelet bind to the private Docker bridge IP; NodePorts are restricted to that address. Pod CIDR `172.28.0.0/16` and service CIDR `172.29.0.0/16` are reserved for this cluster and must not be used by future Docker networks. Existing VPN routes in `10.0.0.0/8` are avoided.
 
+## Clerk sign-in
+
+Guest practice works before Clerk is configured. Use the same Clerk production instance for both values. Configure its domain for `https://cube.windogs.win` and complete the DNS setup in Clerk. Leave `CUBE_TEST_AUTH` unset in production. No Clerk secret key is needed.
+
+On the server, replace both placeholders with the Clerk Frontend API URL (the HTTPS session issuer) and the matching publishable key. Run these commands after the namespace exists. Restart the backend when updating the ConfigMap.
+
+```sh
+export KUBECONFIG="$HOME/.kube/cube-studio.yaml"
+kubectl -n cube-studio create configmap clerk-config \
+  --from-literal=CLERK_PUBLISHABLE_KEY=pk_live_REPLACE_ME \
+  --from-literal=CLERK_ISSUER=https://clerk.example.com \
+  --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n cube-studio rollout restart deployment/backend
+kubectl -n cube-studio rollout status deployment/backend
+```
+
+The frontend reads the public key from `/api/auth/config` on startup. Reload the page after the rollout. No GitHub variable or image rebuild is required.
+
+After Flux deploys the release, sign in at `https://cube.windogs.win`, save a solve and check that it persists after reload. Verify that signing out hides the account history.
+
 ## GitHub setup
 
 1. Add the public key printed by the bootstrap (also in the staged `setup/git-read.pub`) at repository **Settings → Deploy keys**. Keep **Allow write access** unchecked. Flux reads `deployments` over SSH; no personal SSH keys go into the cluster.

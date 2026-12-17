@@ -16,8 +16,7 @@ import BigCubePractice from "./components/BigCubePractice";
 import TimerPage from "./components/TimerPage";
 import AlgorithmPage from "./components/AlgorithmPage";
 import SolverPage from "./components/SolverPage";
-import AuthModal from "./components/AuthModal";
-import { authProvider } from "./lib/auth";
+import type { useClerk } from "@clerk/react";
 import PwaStatus from "./components/PwaStatus";
 import LearningPage from "./components/LearningPage";
 import { useLearning } from "./lib/useLearning";
@@ -26,7 +25,7 @@ import StatsPage from "./components/StatsPage";
 import { readTraining, storeTraining, type TrainingData } from "./lib/training";
 import DrillsPage from "./components/DrillsPage";
 type Page = "drills" | "timer" | "algorithms" | "solver" | "stats" | "settings" | "learn";
-export default function App() {
+export default function App({ user, clerk }: { user: User | null; clerk?: ReturnType<typeof useClerk> }) {
   const [event, setEvent] = useState<CubeEvent>(() => {
     const saved = readStored<CubeEvent>("cube-studio-event-v1", "333");
     return cubeEvents.includes(saved) ? saved : "333";
@@ -37,8 +36,6 @@ export default function App() {
   const [timerLocked, setTimerLocked] = useState(false);
   const scrambleTicket = useRef(0);
   const [page, setPage] = useState<Page>("timer"),
-    [user, setUser] = useState<User | null>(null),
-    [authOpen, setAuthOpen] = useState(false),
     [error, setError] = useState("");
   const pageScroll = useRef<Partial<Record<Page, number>>>({});
   const previousPage = useRef<Page>(page);
@@ -89,7 +86,6 @@ export default function App() {
     void loadScramble();
     return () => { scrambleTicket.current++; };
   }, [loadScramble]);
-  useEffect(() => { void authProvider.getUser().then(setUser).catch(() => {}); }, []);
   useEffect(() => {
     let active = true;
     setSolves(readStored<Solve[]>(solvesKey(user?.id), []));
@@ -98,7 +94,7 @@ export default function App() {
         flushSolveEdits(user.id).then(() => Promise.all(cubeEvents.map(category => api<Solve[]>(`/solves?event=${category}`, { signal: AbortSignal.timeout(6000) })))).then(groups => groups.flat())
           .then((items) => {
             if (active) {
-              const retained = readStored<Solve[]>(solvesKey(user.id), []).filter(s => s.id.startsWith("local:"));
+              const retained = readStored<Solve[]>(solvesKey(user?.id), []).filter(s => s.id.startsWith("local:"));
               const merged = [...retained, ...items].sort((a, b) => b.created_at.localeCompare(a.created_at));
               writeStored(solvesKey(user?.id), merged);
               setSolves(merged);
@@ -115,15 +111,16 @@ export default function App() {
       window.removeEventListener("online", refresh);
     };
   }, [user, notify, event]);
-  const signedIn = (u: User) => {
-    setUser(u);
-    setAuthOpen(false);
-    setError("");
+  const signIn = () => {
+    if (!clerk?.loaded) {
+      setError("Sign-in unavailable. Check your connection and try again.");
+      return;
+    }
+    void clerk.redirectToSignIn().catch(notify);
   };
   const signOut = async () => {
     try {
-      await authProvider.signOut();
-      setUser(null);
+      await clerk?.signOut();
     } catch (e) {
       notify(e);
     }
@@ -176,6 +173,9 @@ export default function App() {
                 : page === "drills" ? "Drills" : page === "learn" ? "Learn" : page === "stats" ? "Statistics" : page === "settings" ? "Settings" : "Algorithms"}
           </h1>
           <div className="topbar-right">
+            {page === "timer" && !user && clerk && (
+              <button className="text-button" disabled={timerLocked} onClick={signIn}>Sign in</button>
+            )}
             <label className="puzzle-picker" hidden={page !== "timer" && page !== "algorithms"}>
               <span>Puzzle</span>
               <select aria-label="Puzzle" value={event} disabled={timerLocked}
@@ -234,7 +234,7 @@ export default function App() {
                 {practiceOpen && <BigCubePractice key={event} event={event} scramble={scramble?.event === event ? scramble : null} />}
               </details>}
             </>
-          ) : page === "learn" ? <LearningPage key={user?.id ?? "guest"} {...{progress,award}} /> : page === "settings" ? <SettingsPage {...{ training, updateTraining, user, notify }} onSignIn={() => setAuthOpen(true)} onSignOut={signOut} />
+          ) : page === "learn" ? <LearningPage key={user?.id ?? "guest"} {...{progress,award}} /> : page === "settings" ? <SettingsPage {...{ training, updateTraining, user, notify }} onSignIn={signIn} onSignOut={signOut} />
             : page === "stats" ? <StatsPage {...{ solves, training, updateTraining }} onTimer={() => setPage('timer')} /> : page === "algorithms" ? (
             <AlgorithmPage {...activeCatalog} puzzleSize={puzzles[event].size} />
           ) : null}
@@ -266,9 +266,6 @@ export default function App() {
         <button className={page === "drills" ? "active" : ""} onClick={() => {setDrillTarget(undefined);setPage("drills");}}><Target size={19}/>Drills</button>
         <button className={page === "stats" ? "active" : ""} onClick={() => setPage("stats")}><ChartNoAxesCombined size={19} />Stats</button>
       </nav>
-      {authOpen && (
-        <AuthModal onClose={() => setAuthOpen(false)} onSuccess={signedIn} />
-      )}
     </div>
   );
 }

@@ -286,7 +286,7 @@ export default function TimerPage({
           <div className={`timer-zone ${running ? "is-running" : ""}`}>
             <div className="timer-status">{inspecting ? 'Inspection' : running ? 'Running' : pending !== null ? 'Unsaved' : ''}</div>
             <button
-              className="time-display"
+              className={elapsed >= 60000 ? "time-display with-minutes" : "time-display"}
               onClick={toggle}
               disabled={manualMode || pending !== null || busy || !scramble || loading}
               aria-label={inspecting ? "Start solve" : running ? "Stop timer" : "Start timer"}
