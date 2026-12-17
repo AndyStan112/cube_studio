@@ -30,6 +30,20 @@ spec:
           ports:
             - containerPort: 8000
           env:
+            - name: CLERK_AUTHORIZED_PARTIES
+              value: https://cube.windogs.win
+            - name: CLERK_PUBLISHABLE_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: clerk-config
+                  key: CLERK_PUBLISHABLE_KEY
+                  optional: true
+            - name: CLERK_ISSUER
+              valueFrom:
+                configMapKeyRef:
+                  name: clerk-config
+                  key: CLERK_ISSUER
+                  optional: true
             - name: SOLVER_WORKER_URL
               value: http://solver:8081
             - name: MONGO_URL
