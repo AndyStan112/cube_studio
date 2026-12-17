@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "source": "0417d632ec03abad386783f6dc0ebaadd01bc62a",
+  "source": "5094de92700d0c1b680a98a9db436cdb436c942f",
   "images": {
-    "frontend": "ghcr.io/andystan112/cube_studio-frontend@sha256:a5031aed3ecf6154b85952cef9e3c65e979bcb2795081df64765484e348827f8",
+    "frontend": "ghcr.io/andystan112/cube_studio-frontend@sha256:265de3fc826106bdcba5e295fb95a9be472fdbd6bf9699b5ac70283d9b1142a4",
     "backend": "ghcr.io/andystan112/cube_studio-backend@sha256:7d52b919725ede1557e932981c592005ac66dd89e8a95bdb2db3ee5e225f948d",
     "solver": "ghcr.io/andystan112/cube_studio-solver@sha256:3eb64e31c981c1cc03bbb4556c408399ea04c9e06b4f4dd7bf7146e4f29b207e"
   },
