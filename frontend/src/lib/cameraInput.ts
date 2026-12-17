@@ -10,7 +10,10 @@ export type ScanMatch = {
   value: string;
   score: number;
 };
-export type ScanIssue = { kind: "orientation" | "colors"; faces: number[] };
+/** The color around a face's middle edge, relative to the face as captured. */
+export type EdgeAnswer = { face: number; side: number; color: number };
+export type EdgeQuestion = { face: number; side: number; colors: number[] };
+export type ScanIssue = { kind: "orientation" | "colors"; faces: number[]; question?: EdgeQuestion };
 export const calibrationKey = "cube-studio-camera-calibrations-v1";
 export const suggestedCalibration: Calibration = {
   id: "suggested",
@@ -90,6 +93,7 @@ export function matchScan(
   calibrations: Calibration[],
   unorderedEvenFaces = false,
   neighbors: (RGB | null)[][] = [],
+  answers: EdgeAnswer[] = [],
 ): ScanMatch[] {
   if (faces.length !== 6 || faces.some((f) => !f || f.length !== size * size))
     return [];
@@ -152,7 +156,7 @@ export function matchScan(
         );
       });
       const orderedNeighbors = scanFaces.map(face => neighbors[faces.indexOf(face)] ?? []);
-      const resolved = resolveColorReadings(readings, size, unorderedEvenFaces, orderedNeighbors);
+      const resolved = resolveColorReadings(readings, size, unorderedEvenFaces, orderedNeighbors, answers);
       if (!resolved) return [];
       // Preserve profile ranking when two standard palettes learn the same scan.
       const profileFit = adaptive
@@ -206,6 +210,7 @@ function resolveColorReadings(
   size: CubeSize,
   unorderedEvenFaces = false,
   neighbors: (RGB | null)[][] = [],
+  answers: EdgeAnswer[] = [],
 ): { value: string; score: number } | null {
   const area = size * size;
   const choices = readings.map((reading, index) =>
@@ -257,7 +262,7 @@ function resolveColorReadings(
         exhausted = true;
         return;
       }
-      const value = unorderedEvenFaces && size % 2 === 0 ? assembleEvenScan(letters.join(""), size) : orientScan(letters.join(""), size, neighbors, unorderedEvenFaces);
+      const value = unorderedEvenFaces && size % 2 === 0 ? assembleEvenScan(letters.join(""), size) : orientScan(letters.join(""), size, neighbors, unorderedEvenFaces, undefined, answers);
       if (!value) return;
       try {
         faceletsToCubies(value, size);
@@ -300,18 +305,12 @@ function rotateFace(face: string, size: CubeSize) {
     .map((_, i) => face[(size - 1 - (i % size)) * size + Math.floor(i / size)])
     .join("");
 }
-/** Keep a valid recorded orientation; otherwise recover only an unambiguous roll. */
-export function orientScan(value: string, size: CubeSize, neighbors: (RGB | null)[][] = [], requireUnique = false, unresolvedFaces?: number[]): string | null {
-  if (value.includes("?") || value.length !== 6 * size * size) return null;
-  const hasNeighbors = size % 2 && neighbors.some(row => row.some(Boolean));
-  try {
-    validateFacelets(value, size);
-    if (!hasNeighbors && !requireUnique) return value;
-  } catch {
-    /* Try face rotations. */
-  }
+type Orientation = { value: string; rolls: number[][] };
+/** Every physically legal combination of face rolls, up to an optional limit. */
+function legalOrientations(value: string, size: CubeSize, limit = Infinity): Orientation[] {
+  const area = size * size;
   const variants = Array.from({ length: 6 }, (_, i) => {
-    let face = value.slice(i * size * size, (i + 1) * size * size);
+    let face = value.slice(i * area, (i + 1) * area);
     const turns = new Map<string, number[]>();
     for (let j = 0; j < 4; j++) {
       turns.set(face, [...(turns.get(face) ?? []), j]);
@@ -319,36 +318,14 @@ export function orientScan(value: string, size: CubeSize, neighbors: (RGB | null
     }
     return [...turns];
   });
-  const valid = new Set<string>();
-  const scores = new Map<string, number>();
-  const geometry = hasNeighbors ? geometryFor(size) : [];
-  const area = size * size, middle = Math.floor(size / 2);
-  const boundaryCells = [middle, middle * size + size - 1, (size - 1) * size + middle, middle * size];
-  const mates = hasNeighbors ? [...FACE_ORDER].map((_, face) => boundaryCells.map(cell => {
-    const sticker = geometry[face * area + cell];
-    return geometry.findIndex((other, index) => Math.floor(index / area) !== face && other.position.distanceToSquared(sticker.position) < 0.001);
-  })) : [];
+  const legal: Orientation[] = [];
   const rolls: number[][] = [];
   function visit(index: number, prefix: string) {
-    if (!hasNeighbors && valid.size > 1 && !unresolvedFaces) return;
+    if (legal.length >= limit) return;
     if (index === 6) {
       try {
         validateFacelets(prefix, size);
-        valid.add(prefix);
-        if (hasNeighbors) {
-          let score = 0;
-          for (let face = 0; face < 6; face++) {
-            score += Math.max(...rolls[face].map(turn => (neighbors[face] ?? []).reduce((sum, rgb, side) => {
-              if (!rgb) return sum;
-              const label = stickerColor(rgb);
-              if (label < 0) return sum;
-              const inside = FACE_ORDER.indexOf(value[face * area + boundaryCells[side]]);
-              if (label === inside || label === (inside + 3) % 6) return sum;
-              return sum + (prefix[mates[face][(side + turn) % 4]] === FACE_ORDER[label] ? 1 : -1);
-            }, 0)));
-          }
-          scores.set(prefix, score);
-        }
+        legal.push({ value: prefix, rolls: rolls.slice() });
       } catch {
         /* Invalid physical orientation. */
       }
@@ -360,25 +337,101 @@ export function orientScan(value: string, size: CubeSize, neighbors: (RGB | null
     }
   }
   visit(0, "");
-  if (valid.size === 1) return [...valid][0];
-  const ranked = [...scores].sort((a,b) => b[1] - a[1]);
-  // Require multiple supporting strips and a clear winner. A single outside
-  // patch must never decide between otherwise legal cube states.
-  if (ranked.length > 1 && ranked[0][1] >= 2 && ranked[0][1] - ranked[1][1] >= 2) return ranked[0][0];
-  if (unresolvedFaces && valid.size > 1) {
-    const alternatives = [...valid];
-    unresolvedFaces.push(...Array.from({length: 6}, (_, face) => ({face,
-      variants: new Set(alternatives.map(state => state.slice(face * area, (face + 1) * area))).size,
+  return legal;
+}
+// Middle boundary stickers in top/right/bottom/left order.
+function boundaryCells(size: CubeSize) {
+  const middle = Math.floor(size / 2);
+  return [middle, middle * size + size - 1, (size - 1) * size + middle, middle * size];
+}
+const matesBySize = new Map<CubeSize, number[][]>();
+/** The sticker sharing a piece with each face's middle boundary stickers. */
+function edgeMates(size: CubeSize): number[][] {
+  let mates = matesBySize.get(size);
+  if (!mates) {
+    const geometry = geometryFor(size), area = size * size;
+    mates = [...FACE_ORDER].map((_, face) => boundaryCells(size).map(cell => {
+      const sticker = geometry[face * area + cell];
+      return geometry.findIndex((other, index) => Math.floor(index / area) !== face && other.position.distanceToSquared(sticker.position) < 0.001);
+    }));
+    matesBySize.set(size, mates);
+  }
+  return mates;
+}
+/** Colors around a captured edge. A symmetric face can allow more than one. */
+function colorsAround(state: Orientation, face: number, side: number, size: CubeSize): number[] {
+  const mates = edgeMates(size)[face];
+  return [...new Set(state.rolls[face].map(turn => FACE_ORDER.indexOf(state.value[mates[(side + turn) % 4]])))];
+}
+const agreesWith = (answers: EdgeAnswer[], size: CubeSize) => (state: Orientation) =>
+  answers.every(({ face, side, color }) => colorsAround(state, face, side, size).includes(color));
+
+/** Pick the edge whose color rules out the most alternatives. */
+function edgeQuestion(states: Orientation[], size: CubeSize, faces: number[]): EdgeQuestion | undefined {
+  let best: EdgeQuestion | undefined, fewest = states.length;
+  for (const face of faces) for (let side = 0; side < 4; side++) {
+    const around = states.map(state => colorsAround(state, face, side, size));
+    // On a symmetric face the person cannot tell which of two edges is meant.
+    if (around.some(colors => colors.length !== 1)) continue;
+    const counts = Array<number>(6).fill(0);
+    around.forEach(([color]) => counts[color]++);
+    const remaining = Math.max(...counts);
+    if (remaining < fewest) {
+      fewest = remaining;
+      best = { face, side, colors: counts.flatMap((count, color) => count ? [color] : []) };
+    }
+  }
+  return best;
+}
+
+/** Keep a valid recorded orientation; otherwise recover only an unambiguous roll. */
+export function orientScan(value: string, size: CubeSize, neighbors: (RGB | null)[][] = [], requireUnique = false, unresolved?: ScanIssue, answers: EdgeAnswer[] = []): string | null {
+  if (value.includes("?") || value.length !== 6 * size * size) return null;
+  const hasNeighbors = size % 2 && neighbors.some(row => row.some(Boolean));
+  try {
+    validateFacelets(value, size);
+    if (!hasNeighbors && !requireUnique && !answers.length) return value;
+  } catch {
+    /* Try face rotations. */
+  }
+  const needsAll = hasNeighbors || unresolved || answers.length;
+  const legal = legalOrientations(value, size, needsAll ? Infinity : 2).filter(agreesWith(answers, size));
+  if (legal.length === 1) return legal[0].value;
+  const area = size * size;
+  if (hasNeighbors) {
+    const cells = boundaryCells(size), mates = edgeMates(size);
+    const ranked = legal.map(state => {
+      let score = 0;
+      for (let face = 0; face < 6; face++) {
+        score += Math.max(...state.rolls[face].map(turn => (neighbors[face] ?? []).reduce((sum, rgb, side) => {
+          if (!rgb) return sum;
+          const label = stickerColor(rgb);
+          if (label < 0) return sum;
+          const inside = FACE_ORDER.indexOf(value[face * area + cells[side]]);
+          if (label === inside || label === (inside + 3) % 6) return sum;
+          return sum + (state.value[mates[face][(side + turn) % 4]] === FACE_ORDER[label] ? 1 : -1);
+        }, 0)));
+      }
+      return { value: state.value, score };
+    }).sort((a, b) => b.score - a.score);
+    // Require multiple supporting strips and a clear winner. A single outside
+    // patch must never decide between otherwise legal cube states.
+    if (ranked.length > 1 && ranked[0].score >= 2 && ranked[0].score - ranked[1].score >= 2) return ranked[0].value;
+  }
+  if (unresolved && legal.length > 1) {
+    unresolved.faces = Array.from({length: 6}, (_, face) => ({face,
+      variants: new Set(legal.map(state => state.value.slice(face * area, (face + 1) * area))).size,
       evidence: (neighbors[face] ?? []).filter(Boolean).length,
     })).filter(face => face.variants > 1)
       .sort((a, b) => b.variants - a.variants || a.evidence - b.evidence || a.face - b.face)
-      .map(face => face.face));
+      .map(face => face.face);
+    unresolved.question = edgeQuestion(legal, size, unresolved.faces);
   }
   return null;
 }
 
 /** Recovery advice only; it must never make an ambiguous scan usable. */
-export function scanIssue(faces: RGB[][], size: CubeSize, calibrations: Calibration[], neighbors: (RGB | null)[][] = []): ScanIssue {
+export function scanIssue(faces: RGB[][], size: CubeSize, calibrations: Calibration[], neighbors: (RGB | null)[][] = [], answers: EdgeAnswer[] = []): ScanIssue {
   for (const calibration of calibrations) {
     const ordered = orderFacesByCenter(faces, size, calibration);
     if (!ordered) continue;
@@ -388,10 +441,10 @@ export function scanIssue(faces: RGB[][], size: CubeSize, calibrations: Calibrat
         .sort((a, b) => a.distance - b.distance)[0].i;
     }));
     if (size % 2) {
-      const uncertain: number[] = [];
+      const unresolved: ScanIssue = {kind: "orientation", faces: []};
       orientScan(labels.flat().map(label => FACE_ORDER[label] ?? "?").join(""), size,
-        ordered.map(face => neighbors[faces.indexOf(face)] ?? []), true, uncertain);
-      if (uncertain.length) return {kind: "orientation", faces: uncertain};
+        ordered.map(face => neighbors[faces.indexOf(face)] ?? []), true, unresolved, answers);
+      if (unresolved.faces.length) return unresolved;
     }
     const counts = Array<number>(6).fill(0);
     labels.flat().forEach(label => {if (label >= 0) counts[label]++;});

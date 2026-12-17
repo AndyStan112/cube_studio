@@ -94,6 +94,7 @@ function imagePixel(image: PixelImage, point: Point): RGB {
 function neighboringStickers(image: PixelImage, corners: Point[], size: CubeSize, colors: RGB[]) {
   const middle = Math.floor(size / 2);
   const boundaryCells = [middle, middle * size + size - 1, (size - 1) * size + middle, middle * size];
+  const faceBrightness = colors.map(rgb => Math.max(...rgb)).sort((a, b) => a - b)[Math.floor(colors.length / 2)];
   return [0, 1, 2, 3].map((side): RGB | null => {
     const samples: RGB[] = [];
     for (const along of [-0.12, 0, 0.12])
@@ -114,11 +115,15 @@ function neighboringStickers(image: PixelImage, corners: Point[], size: CubeSize
     // A neutral patch outside the grid may simply be the desk. Color alone
     // cannot establish a white neighboring side, so do not use it as pose data.
     if (labels[0] === 3) return null;
+    const color = [0, 1, 2].map(c => samples.map(rgb => rgb[c]).sort((a,b) => a-b)[4]) as RGB;
+    // Shadowed wood shares an orange sticker's hue and saturation, but is much
+    // darker than the face. Losing a shaded sticker is safer than a false vote.
+    if (labels[0] === 5 && Math.max(...color) < faceBrightness * 0.7) return null;
     const inside = stickerColor(colors[boundaryCells[side]]);
     // At an odd cube's middle edge, repeated/opposite colors cannot share a
     // piece. Such samples are still on the main face or on the background.
     if (size % 2 && (labels[0] === inside || labels[0] === (inside + 3) % 6)) return null;
-    return [0, 1, 2].map(c => samples.map(rgb => rgb[c]).sort((a,b) => a-b)[4]) as RGB;
+    return color;
   });
 }
 const brightness = (rgb: RGB) => (rgb[0] + rgb[1] + rgb[2]) / 3;

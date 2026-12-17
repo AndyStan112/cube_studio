@@ -296,6 +296,88 @@
   color: var(--text);
   text-align: center;
 }
+.video-edge-question {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 14px;
+}
+.video-edge-face {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  gap: 2px;
+  width: 64px;
+  height: 64px;
+  margin: 10px;
+}
+.video-edge-face > i {
+  border-radius: 2px;
+}
+.video-edge-face::after {
+  content: "";
+  position: absolute;
+  border-radius: 3px;
+  background: var(--scan-hold);
+}
+.video-edge-face.side-top::after,
+.video-edge-face.side-bottom::after {
+  left: 0;
+  right: 0;
+  height: 6px;
+}
+.video-edge-face.side-left::after,
+.video-edge-face.side-right::after {
+  top: 0;
+  bottom: 0;
+  width: 6px;
+}
+.video-edge-face.side-top::after {
+  top: -10px;
+}
+.video-edge-face.side-bottom::after {
+  bottom: -10px;
+}
+.video-edge-face.side-left::after {
+  left: -10px;
+}
+.video-edge-face.side-right::after {
+  right: -10px;
+}
+.video-edge-question fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.video-edge-question legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.video-edge-question button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 84px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+.video-edge-question button > i {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+}
 .video-scan-error {
   flex-shrink: 0;
   max-height: 72px;

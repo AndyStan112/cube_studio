@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   Camera,
   Check,
+  CircleHelp,
   LoaderCircle,
   RotateCcw,
   Rotate3D,
@@ -18,6 +19,8 @@ import {
   isCalibration,
   suggestedCalibration,
   type Calibration,
+  type EdgeAnswer,
+  type RGB,
   type ScanMatch,
   type ScanIssue,
 } from "../lib/cameraInput";
@@ -35,6 +38,15 @@ const swatches = [
   "#6297ed",
   "#ff9c39",
 ];
+type ScanPayload = {
+  generation: number;
+  revision: number;
+  size: CubeSize;
+  faces: RGB[][];
+  neighbors: (RGB | null)[][];
+  calibrations: Calibration[];
+  answers?: EdgeAnswer[];
+};
 type Phase =
   | "idle"
   | "opening"
@@ -120,7 +132,11 @@ export default function CameraInput({
   const source = useRef<"camera" | "file">("camera"),
     ended = useRef(false),
     pending = useRef(false),
-    validatedRevision = useRef(-1);
+    validatedRevision = useRef(-1),
+    lastPayload = useRef<ScanPayload | null>(null),
+    // The exact views behind the question on screen. A later recapture may
+    // turn a face, so an answer must never be applied to a newer scan.
+    asked = useRef<ScanPayload | null>(null);
   const phaseRef = useRef<Phase>("idle");
   const [open, setOpen] = useState(false),
     [phase, setPhase] = useState<Phase>("idle");
@@ -133,6 +149,7 @@ export default function CameraInput({
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
   const [issue, setIssue] = useState<ScanIssue | null>(null);
+  const [questionColors, setQuestionColors] = useState<RGB[]>([]);
   const [sideHints, setSideHints] = useState<number[]>([]);
   const [aspect, setAspect] = useState(4 / 3),
     [viewport, setViewport] = useState({ width: 0, height: 0 }),
@@ -196,6 +213,8 @@ export default function CameraInput({
     ended.current = false;
     pending.current = false;
     validatedRevision.current = -1;
+    lastPayload.current = null;
+    asked.current = null;
     setSnapshot(session.current.snapshot());
     setCorners(null);
     setMatch(null);
@@ -217,6 +236,26 @@ export default function CameraInput({
     )
       return;
     validatedRevision.current = state.revision;
+    checkCube({
+      generation: generation.current,
+      revision: state.revision,
+      size,
+      faces: state.faces.map((face) => face.colors),
+      neighbors: state.faces.map((face) => face.neighbors ?? []),
+      calibrations: session.current.calibrations,
+    });
+  }
+  function answerEdge(color: number) {
+    if (!asked.current || !issue?.question) return;
+    const { face, side } = issue.question;
+    asked.current = {
+      ...asked.current,
+      generation: generation.current,
+      answers: [...(asked.current.answers ?? []), { face, side, color }],
+    };
+    checkCube(asked.current);
+  }
+  function checkCube(payload: ScanPayload) {
     pending.current = true;
     if (!worker.current) {
       diagnostics.current?.log('scan.worker.created',{source:'videoScan.worker.ts'});
@@ -232,21 +271,35 @@ export default function CameraInput({
           revision: number;
           match: ScanMatch | null;
           issue?: ScanIssue;
+          answers?: EdgeAnswer[];
         };
         if (
+          scanReady() ||
           result.generation !== generation.current ||
-          result.revision !== session.current.snapshot().revision
+          (!result.answers &&
+            result.revision !== session.current.snapshot().revision)
         )
           return;
         pending.current = false;
         if (result.match) {
+          asked.current = null;
           setMatch(result.match);
           setIssue(null);
           setError("");
           transition("ready");
           freeze();
         } else {
-          setIssue(result.issue ?? {kind: "colors", faces: [0, 1, 2, 3, 4, 5]});
+          // Keep an open question still while the camera continues looking.
+          if (result.answers || !asked.current) {
+            if (!result.issue?.question) asked.current = null;
+            else {
+              if (!result.answers) asked.current = lastPayload.current;
+              const target = result.issue.question.face;
+              const index = session.current.snapshot().faces.findIndex(face => face.identity === target);
+              setQuestionColors(asked.current?.faces[index] ?? []);
+            }
+            setIssue(result.issue ?? {kind: "colors", faces: [0, 1, 2, 3, 4, 5]});
+          }
           if (source.current === "file" && ended.current)
             transition("incomplete");
         }
@@ -261,14 +314,7 @@ export default function CameraInput({
         releaseMedia();
       };
     }
-    const payload = {
-      generation: generation.current,
-      revision: state.revision,
-      size,
-      faces: state.faces.map((face) => face.colors),
-      neighbors: state.faces.map((face) => face.neighbors ?? []),
-      calibrations: session.current.calibrations,
-    };
+    if (!payload.answers) lastPayload.current = payload;
     diagnostics.current?.log('scan.worker.input',payload);
     worker.current.postMessage(payload);
   }
@@ -502,7 +548,8 @@ export default function CameraInput({
   );
   const recognized =
     snapshot.status === "recognized" || snapshot.status === "known";
-  const targetFace = issue?.faces[0];
+  const question = complete && phase !== "ready" && phase !== "error" ? issue?.question : undefined;
+  const targetFace = question?.face ?? issue?.faces[0];
   const targetName = targetFace === undefined ? "this" : size % 2 ? names[targetFace].toLowerCase() : `number ${targetFace + 1}`;
   const status =
     phase === "ready"
@@ -511,6 +558,8 @@ export default function CameraInput({
         ? "Checking cube…"
         : phase === "opening"
           ? "Opening camera…"
+          : question
+            ? `Check the ${targetName} face`
           : issue && complete
             ? issue.kind === "orientation" ? `Tilt the ${targetName} face slightly` : "Rescan the marked faces away from glare"
           : snapshot.status === "holding"
@@ -672,7 +721,9 @@ export default function CameraInput({
                   className={`video-scan-status ${issue && complete ? "needs-attention" : recognized || phase === "ready" ? "is-recognized" : ""}`}
                   role="status"
                 >
-                  {issue && complete ? (
+                  {question ? (
+                    <CircleHelp size={17} />
+                  ) : issue && complete ? (
                     <Rotate3D size={17} />
                   ) : phase === "checking" ? (
                     <LoaderCircle size={17} className="scan-spinner" />
@@ -725,7 +776,7 @@ export default function CameraInput({
                   <li
                     key={i}
                     aria-label={`${size % 2 ? names[i] : `Face ${i + 1}`}: ${face ? "scanned" : "not scanned"}`}
-                    aria-description={needsAttention ? issue.kind === "orientation" ? "Tilt this face to show an adjoining side" : "Rescan this face away from glare" : hasSide ? "Adjoining side captured" : undefined}
+                    aria-description={needsAttention ? question ? "Answer the question about this face" : issue.kind === "orientation" ? "Tilt this face to show an adjoining side" : "Rescan this face away from glare" : hasSide ? "Adjoining side captured" : undefined}
                     className={`${face ? "is-scanned" : ""}${needsAttention ? " needs-attention" : ""}`}
                   >
                     <span
@@ -748,7 +799,7 @@ export default function CameraInput({
                         </span>
                       )}
                       {face && (
-                        needsAttention ? <Rotate3D className="video-thumb-check" size={15} /> : <Check className="video-thumb-check" size={15} />
+                        needsAttention ? question ? <CircleHelp className="video-thumb-check" size={15} /> : <Rotate3D className="video-thumb-check" size={15} /> : <Check className="video-thumb-check" size={15} />
                       )}
                       {hasSide && <Box className="video-thumb-side" size={13} aria-label="Adjoining side captured" />}
                     </span>
@@ -757,11 +808,35 @@ export default function CameraInput({
                 );
               })}
             </ol>
-            <p>
-              {phase === "processing"
-                ? `${remaining} · ${progress}% read`
-                : remaining}
-            </p>
+            {question ? (
+              <div className="video-edge-question">
+                <span
+                  className={`video-edge-face side-${["top", "right", "bottom", "left"][question.side]}`}
+                  style={{ gridTemplateColumns: `repeat(${size},1fr)` }}
+                  role="img"
+                  aria-label={`${names[question.face]} face with its ${["top", "right", "bottom", "left"][question.side]} edge marked`}
+                >
+                  {questionColors.map((rgb, i) => (
+                    <i key={i} style={{ background: `rgb(${rgb.join(",")})` }} />
+                  ))}
+                </span>
+                <fieldset>
+                  <legend>Which color is around the marked edge?</legend>
+                  {question.colors.map((color) => (
+                    <button key={color} type="button" onClick={() => answerEdge(color)}>
+                      <i style={{ background: swatches[color] }} />
+                      {names[color]}
+                    </button>
+                  ))}
+                </fieldset>
+              </div>
+            ) : (
+              <p>
+                {phase === "processing"
+                  ? `${remaining} · ${progress}% read`
+                  : remaining}
+              </p>
+            )}
           </section>
           {error && (
             <p className="video-scan-error" role="alert">
